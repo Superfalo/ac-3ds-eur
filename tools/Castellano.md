@@ -26,15 +26,17 @@ En una SD de prueba deja la nueva imagen como `/3ds/ac3ds/game.iso` y abre `ac3d
 
 | Recurso | Resultado en la ISO |
 | --- | ---: |
-| Mensajes procesados con éxito | 13.210 de 16.273 |
-| Mensajes con bytes distintos | 13.076 |
+| Mensajes procesados con éxito | 13.616 de 16.273 |
+| Mensajes con bytes distintos | 13.482 |
 | Mensajes del tren incluidos | 33 de 33 |
 | Respuestas modificadas | 598 de 607 |
 | Cadenas auxiliares modificadas, incluidos nombres y calendario | 1.289 |
 | Nombres modificados en la tabla de vecinos | 210 |
 | Entradas modificadas en las 18 tablas de objetos y muebles | 2.280 |
 
-Se conservan 2.539 entradas reservadas o muy cortas de USA, 275 sin suficiente contenido PAL y 249 que no superan las comprobaciones de variables, instrucciones o respuestas. Las cifras cuentan entradas de los archivos, no porcentaje de juego traducido.
+Se conservan 2.539 entradas reservadas o muy cortas de USA, 115 sin suficiente contenido PAL y 3 con diferencias en variables (5339, 10306 y 16024). Las cifras cuentan entradas de los archivos, no porcentaje de juego traducido.
+
+De los 236 nombres de vecinos, 210 cambian y 26 coinciden entre ediciones. La tabla final se ha comparado byte a byte con la española. Se han recuperado 142 saludos de otros bloques PAL y se han adaptado a mano 25 mensajes, incluido un menú con cinco respuestas. Se admiten repeticiones distintas y algunas omisiones de nombres. Falta comprobar el resultado en partida.
 
 El conversor compara las ediciones inglesas, adapta los códigos de control y comprueba saltos, eventos y variables seleccionados. Mantiene los identificadores de respuesta estadounidenses. Once opciones sin texto PAL usan etiquetas manuales. Reconstruye los índices sin ampliar los archivos. Para los objetos sustituye solo las tablas identificadas en el módulo USA y verifica la recompresión Yaz0 mediante descompresión.
 
@@ -43,3 +45,4 @@ El conversor compara las ediciones inglesas, adapta los códigos de control y co
 Queda texto en inglés. La concordancia, el formato, los colores, las animaciones y los saltos de línea pueden diferir. El port puede usar recursos integrados en el ejecutable en lugar de leer algunos datos de la ISO. Falta validar en consola los nombres del inventario, las ramificaciones de diálogos y el guardado y la recarga. Verificar los bytes no equivale a probar cada conversación.
 
 Para informar de un error, indica personaje, acción, respuesta elegida y texto observado. No adjuntes imágenes de disco ni recursos extraídos.
+

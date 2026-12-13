@@ -128,7 +128,77 @@ function commonWords(a,b) {
   if(!x.size || !y.size)return true;
   return [...x].some(w=>y.has(w));
 }
+// Original Spanish adaptations for missing PAL text. Brackets preserve
+// US controls. The five-way menu keeps the complete US branch table.
+const edited={
+  "624": "[0900000b][030a]\u00bfY bien?[030c] \u00bfQuer\u00edas algo|o no,[0308] [1c]?|[00]",
+  "625": "[09000017]\u00bfAh, s\u00ed?[0306] Vale.[04]|Si te acuerdas de lo que|ibas a decirme,[0304] av\u00edsame,|[0308][1c].|[00]",
+  "626": "[09000016]\u00a1[1a]![030c] \u00a1Qu\u00e9 raro|est\u00e1s![0308] Si tienes algo|que decirme,[0303] \u00a1su\u00e9ltalo,|[0306][1c]!|[00]",
+  "627": "[09000005]\u00a1Eh! [0308]\u00a1Venga ya![030c] Me paro|a escucharte [0306]y ahora|resulta que no tienes|nada que decir,[0308] \u00bf[1c]?[04]|[02][09020002][09080001]\u00a1Oye![030a] \u00a1Eso de tomarle el|pelo a la gente est\u00e1 mal![0306]|\u00a1Muy mal![0306] \u00a1MUY MAL![0306]|[00]",
+  "628": "[0900000b]\u00a1Un momento![030c]|\u00bfNo hab\u00edas venido|a hablar de algo|conmigo?[04] [090000ff]En fin,[0306] vale.|[00]",
+  "629": "[09000002]\u00bfEh?[0304] \u00bfDe verdad?[0306] Vaya.[030c]|Esta vez cre\u00eda que s\u00ed|quer\u00edas algo,[0306] [1c].|[030a]\u00a1Qu\u00e9 despiste el m\u00edo!|[00]",
+  "630": "[09000017]\u00bfAh, s\u00ed?[030f] Seguro que|se te ha olvidado.[0308]|Y seguro que era algo|genial,[0308] [1c].|[00]",
+  "631": "[09020002][09080001][09000001]\u00a1Si no tienes nada que|decirme, no me pares![030f]|\u00a1Tengo cosas que hacer![0306]|\u00a1En serio,[0308] [1c]!|[00]",
+  "632": "[09000002]\u00bfEh?[0308] \u00bfC\u00f3mo?[0308]|\u00bfQu\u00e9 es eso de \"nada\"?[030c]|Me est\u00e1s tomando el|pelo, \u00bfeh,[0308] [1c]?|[00]",
+  "633": "[09000002]\u00bfC\u00f3mo dices?[030c]|[09000016]\u00bfMe has parado para|nada?[0304] \u00a1Qu\u00e9 morro![04]|[02]Aunque no lo creas,[0304]|tengo mucho que hacer,|[0306][1c].[0306] \u00a1Much\u00edsimo!|[09020002][09080001]|[00]",
+  "634": "[0900000b]\u00bfDe veras?[030c] \u00bfNo necesitas|nada,[0308] [1a]?[0306]|\u00bfSeguro?[04]|[02][090000ff]\u00a1Cuando bajes de las|nubes,[0304] vuelve a verme,|[0306][1c]!|[00]",
+  "635": "[09000004]\u00bfEh?[0310] [09000015]En fin.[0306] Hasta a los|mejores [0304]se nos olvidan|cosas.[0308] \u00a1A ti te pasar\u00e1|a diario![0306] \u00a1Ja, ja, ja!|[00]",
+  "636": "[09000001][0308]\u00bfQu\u00e9?[0304] \u00a1Pero ser\u00e1s...![0310]|[09000016]\u00a1No me hagas perder el|tiempo![0306] \u00a1H\u00e1blame solo|si es importante![04]|[02]\u00a1Tengo [0306]mil cosas que|hacer![0306] \u00a1Usa la cabeza|de vez en cuando!|[09020002][09080001]|[00]",
+  "637": "[09000016]\u00bfQu\u00e9?[0302] \u00bfQu\u00e9?[0304] \u00bfQUEEEE?[030c]|\u00bfPor qui\u00e9n me tomas?[030c]|\u00a1Algo te traes entre|manos, lo s\u00e9![04]|[02][090000ff]\u00a1D\u00edmelo ya![0308]|\u00a1Me va a dar algo![030c]|\u00a1Aaargh![0308] \u00bfA qu\u00e9 has|venido, renacuajo?|[00]",
+  "638": "[090000ff]\u00bfEn serio?[0310]|\u00a1No me ocultes nada!|[00]",
+  "639": "[09000004]\u00bfQu\u00e9 significa eso?[0310]|[09000016]\u00a1Ya [0304]te vale![030c]|Si no tienes nada que|decirme, \u00a1d\u00e9jame en paz!|[09020002][09080001]|[00]",
+  "640": "[0900000b]\u00bfAh, s\u00ed?[0310]|[09000016]Entonces,[0308] \u00bfpara qu\u00e9|me has parado?|[00]",
+  "641": "[090000ff]\u00bfQu\u00e9 pasa?[0310] Alguna raz\u00f3n|[0900000b]tendr\u00e1s para robarme|mi valioso tiempo.[0306]|\u00bfO es por fastidiar?[04]|[02][09000016]\u00a1Eh![0306] \u00a1Estate quieto![0308]|Si tienes algo que decir,|\u00a1dilo![0306] \u00a1Rapidito!|[00]",
+  "12258": "[090000ff]Cuando dices \"otras|cosas\",[0308] [0900000b]\u00bfa qu\u00e9 te|refieres exactamente?",
+  "13539": "[09000007][0305]No puedes ser mala|persona...[0303] Con esos|ojos tan bonitos...|[04]|[02][09000017]Perdona [0303]que dudara de ti.[0310]|[09000012][0314]Si de puro inocente|casi das pena[0306].[0306].[0306].[0306][09020005][09080003]|[00]",
+  "13541": ".[0306].[0306].[0306][09000004][0310][09000017]Oye,[0306] no pongas esa cara,|[0303][1c].[030a] \u00a1Venga,[0303] \u00e1nimo![0310]|Fue culpa m\u00eda,[0303] de verdad.[09020005][09080005]|[00]",
+  "13543": "[09000002][05969696][5100]\u00a1Ah![0308] \u00bfQu\u00e9 he hecho?[0310]|[05969696]\u00a1Soy lo que m\u00e1s detesto![030a]|[05969696]\u00a1Solo he pensado en m\u00ed|[05969696]y en mis problemas![5101][04]|[02][09000015]Supongo que todo el|mundo tiene cosas que|hacer,[0308] \u00bfverdad,[0304] [1a]?[04]|[02][09000017]Qu\u00e9 mal he quedado.[0310]|[090000ff]Voy a reflexionar[0308] para|ser mejor animal,|[0304][1c].[41]|[00]",
+  "13545": "[09000015]\u00a1Era broma,[0306] colega![0310]|Solo te estaba picando|un poco,[0304] \u00a1entre amigos![04]|[02]\u00a1Perd[0304]\u00f3[0304]o[0304]o[0304]o[0304]o[0304]o[0304]o[0304]o[0304]o[0304]o[0304]n![41]|[00]",
+  "13547": ".[0304].[0304].[0304][09000015]\u00a1Ay,[0304] retiro lo dicho![04]|[02][09000017]Creo que me he pasado.[030c]|[09000015]Lo siento,[0308] [1c].[41]|[00]",
+  "13549": "Pues, la verdad,[030c]|me preguntaba[0306] si no|ser\u00edas una de esas|personas tan raras.|[04]|[02][090000ff]\u00a1Pero me pareces de lo|m\u00e1s normal,[0306] [1c]!|[04]|[02][09000015]\u00a1Igual soy yo quien est\u00e1|fatal por preocuparse|por semejante tonter\u00eda![09020005][09080003][0301]|[00]"
+};
+function editMessage(src,id){
+  const chars={'|':205,'\u00a1':0,'\u00bf':1,'\u00e1':35,'\u00e9':124,'\u00ed':130,'\u00f1':135,'\u00f3':137,'\u00fa':143};
+  const out=[];
+  for(const token of edited[id].match(/\[[0-9a-f]+\]|./g)){
+    if(token.length>1)out.push(127,...hex(token.slice(1,-1)));
+    else{
+      const c=chars[token]??token.charCodeAt(0);
+      assert(chars[token]!==undefined||c>=32&&c<=126);
+      out.push(c);
+    }
+  }
+  if(id===12258){
+    const j=src.indexOf(hex('7f79'));assert(j>=0);
+    out.push(...src.subarray(j));
+  }
+  const b=Buffer.from(out);
+  assert.deepEqual(split(b,false).filter(isOp),split(src,false).filter(isOp),'Controls at '+id);
+  return b;
+}
+// PAL moved the first-meeting dialogue to later blocks. Use both English
+// scripts as anchors and require the same events and variable IDs.
+function greetingIndex(i,src,rows) {
+  if(i<11141||i>11282)return i;
+  const j=i+(i<11212?525:i<11268?361:362);
+  const a=split(src,false),b=split(rows[j],false);
+  const norm=t=>t.filter(x=>!isOp(x)).map(x=>String.fromCharCode(x)).join('').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const x=norm(a),y=norm(b);
+  const reviewed=[11159,11238,11241,11263,11265,11268].includes(i);
+  if(!x.length||(!reviewed&&x!==y)||(reviewed&&x.slice(0,12)!==y.slice(0,12)))return i;
+  const ops=t=>t.filter(isOp);
+  if(slots(ops(a))!==slots(ops(b))||ops(a).filter(important).join()!==ops(b).filter(important).join())return i;
+  return j;
+}
+function compatibleSlots(us,translated){
+  // Spanish may omit repeated mentions or the player's name.
+  // Never introduce a new substitution other than built-in names.
+  const source=slots(us).split(',').filter(Boolean),dest=slots(translated).split(',').filter(Boolean);
+  return dest.every(x=>source.includes(x)||x==='1a'||x==='2f') &&
+    source.every(x=>dest.includes(x)||['1a','1b','2f'].includes(x));
+}
 function convert(src,es,en,id,gender) {
+  if(edited[id])return editMessage(src,id);
   const usText=split(src,false),usCmd=usText.filter(isOp);
   if(!commonWords(usText,split(en,true))) throw Error('alignment');
   const buf=[], choices=usCmd.filter(isChoice);
@@ -141,6 +211,16 @@ function convert(src,es,en,id,gender) {
     if(t==='ff0001003c'){emit('5a14');continue;}
     if(!isOp(t)){if(t===127)throw Error('reserved');buf.push(t);continue;}
     const type=parseInt(t.slice(0,2),16),v=parseInt(t.slice(2,6),16),arg=t.slice(6);
+    // Preserve US-specific quest effects and branch targets by message ID.
+    if(id===11027&&t==='0c000030d1')continue;
+    if(id===11034&&(t==='030005'||t==='030004'))continue;
+    if(id===6346&&t==='0b0006'){for(const op of usCmd.filter(x=>x.startsWith('0a')))emit(op);continue;}
+    if([2847,2848].includes(id)&&t==='0b000001'){emit(usCmd.find(x=>x.startsWith('0c02')));continue;}
+    if((id===380&&t==='030000')||(id===11115&&t==='090009'))continue;
+    if([2221,2222,2225,2226,2258,13324,15166].includes(id)){
+      const op=type===2&&v>=5&&v<=8?byte(10+v):type===12&&v===0?'0e':null;
+      if(op){emit(usCmd.find(x=>x.startsWith(op)));continue;}
+    }
     if(fixed[t]) {emit(fixed[t]);if(t==='04000c'&&usCmd.includes('76')){buf.push(32);emit('76');}continue;}
     switch(type){
     case 1:
@@ -205,7 +285,7 @@ function convert(src,es,en,id,gender) {
   // US 0x20 renders the day, 0x1e the month. PAL Spanish puts the day first.
   if(id===10950)assert.equal(cmd.filter(x=>['1f','20','1e','1d'].includes(x)).join(),'1f,20,1e,1d');
   if(cmd.filter(important).join()!==usCmd.filter(important).join())throw Error('flow');
-  if(slots(cmd)!==slots(usCmd))throw Error('slots');
+  if(!compatibleSlots(usCmd,cmd)&&!([4597,9279,11121,14427,14559,14563,14567,14623].includes(id)&&!slots(cmd).split(',').filter(Boolean).some(x=>!usCmd.includes(x))))throw Error('slots');
   if(b.length>1500)throw Error('length');
   return b;
 }
@@ -336,14 +416,25 @@ try {
   assert(npc.equals(en.npc)&&es.npc.length===npc.length&&npc.length===1888);
   let names=0;
   for(let i=0;i<npc.length;i+=8)if(!npc.subarray(i,i+8).equals(es.npc.subarray(i,i+8)))names++;
+  const unique=new Set();
+  for(let i=0;i<es.npc.length;i+=8){
+    const row=es.npc.subarray(i,i+8);
+    assert(row.some(x=>x!==32&&x!==0)&&!row.includes(127)&&!row.includes(128),'Invalid NPC '+i/8);
+    unique.add(row.toString('hex'));
+  }
+  assert.equal(unique.size,236);
   es.npc.copy(npc);
   const kept={},keep=(reason,i,v)=>{(kept[reason]??=[]).push(i);return v;};
-  let converted=0,train=0;
+  const table=member(a,'message_data_table.bin'),data=member(a,'message_data.bin');
+  const rows=Array.from({length:16273},(_,i)=>data.subarray(i?table.readUInt32BE(4*i-4):0,table.readUInt32BE(4*i)));
+  let converted=0,train=0,greetings=0;
   repack(a,'message',16273,(v,i)=>{
     if(i<16||v.length<=2)return keep('reservedOrShortUS',i,v);
-    if(es.msg[i].length<=5)return keep('shortPAL',i,v);
+    const j=es.msg[i].length<=5?greetingIndex(i,v,rows):i;
+    if(!edited[i]&&es.msg[j].length<=5)return keep('shortPAL',i,v);
     try{
-      const b=convert(v,es.msg[i],en.msg[i],i,gender);
+      const b=convert(v,es.msg[j],en.msg[j],i,gender);
+      if(i!==j)greetings++;
       converted++;
       if(i>=10950&&i<=10982)train++;
       return b;
@@ -372,7 +463,7 @@ try {
   assert(compressed.length<=rel.length);
   rel.fill(0);compressed.copy(rel);
   delete files['foresta.map'];
-  console.log({converted,train,names,items,compressed:compressed.length});
+  console.log({converted,train,greetings,names,items,compressed:compressed.length});
   console.log('Kept USA',Object.fromEntries(Object.entries(kept).map(([k,v])=>[k,v.length])));
   if(process.argv.includes('--ids'))console.log(JSON.stringify(kept));
   if(!process.argv.includes('--check')){
@@ -387,6 +478,8 @@ try {
   console.log('Verified:',dest);
   }
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+
+
 
 
 
