@@ -232,10 +232,10 @@ static void draw_buttons(GAME* game, BottomPage page, bool save_available)
         disc(game->graph, bottom_layout_button_highlight(BOTTOM_BUTTON_OPTIONS));
     }
     icon(game->graph, bottom_layout_button_icon(BOTTOM_BUTTON_OPTIONS), inv_mwin_nittki_pal, inv_mwin_nittki_tex);
-    button_label(game, BOTTOM_BUTTON_OPTIONS, options ? "Back" : "Options", k_text);
+    button_label(game, BOTTOM_BUTTON_OPTIONS, options ? "Volver" : "Opciones", k_text);
     if (!options && save_available) {
         icon(game->graph, bottom_layout_button_icon(BOTTOM_BUTTON_SAVE), inv_mwin_haniwa_pal, inv_mwin_haniwa_tex);
-        button_label(game, BOTTOM_BUTTON_SAVE, "Save", k_text);
+        button_label(game, BOTTOM_BUTTON_SAVE, "Guardar", k_text);
     }
 }
 
@@ -247,16 +247,44 @@ static Rgba pill_colour(Settings s, SettingId id)
     return settings_get(s, id) ? k_pill_on : k_pill_off;
 }
 
+/* Display strings only. Keep the settings.ini keys and values unchanged.
+ * Accents are single bytes in the game's font, expressed in octal. */
+static const struct { const char* label; const char* note; } s_es[SETTING_COUNT] = {
+    [SETTING_SKIP_RESETTI] = { "Omitir a Rese T.", "Se aplica al volver al pueblo" },
+    [SETTING_PICTURE_SHAPE] = { "Imagen", "Panor\043mica, 4:3 con bandas o estirada" },
+    [SETTING_CONTINUOUS_CAMERA] = { "C\043mara continua", "Sin ella, la c\043mara se para en cada l\202mite" },
+    [SETTING_SHARP_TEXTURES] = { "Texturas n\202tidas", "Sin suavizado en las texturas 3D" },
+    [SETTING_FAST_TEXT] = { "Texto r\043pido", "Como al pulsar B en los di\043logos" },
+    [SETTING_SHOP_WITHOUT_VISITOR] = { "Ampliar la tienda sin visitas", "No exige visitantes en la pr\211xima reforma" },
+    [SETTING_NO_WEEDS] = { "Sin hierbajos", "Se quitan al entrar en el pueblo" },
+    [SETTING_BOTTOM_LIGHT_SAVER] = { "Ahorro de luz", "Toca la pantalla inferior para encenderla" },
+    [SETTING_FAST_FLUSH] = { "Vaciado r\043pido de GPU", "Se aplica al instante" },
+    [SETTING_ONE_CORE_AUDIO] = { "Audio en un n\217cleo", "Se aplica al reiniciar el juego" },
+    [SETTING_VERBOSE_LOG] = { "Registro detallado", "M\043s controles de GPU al reiniciar" },
+    [SETTING_DUMP_TEXTURES] = { "Exportar texturas", "Guarda las texturas en la carpeta dump" },
+};
+
+static const char* value_es(Settings s, SettingId id)
+{
+    const char* value = settings_value_text(s, id);
+    if (settings_is_switch(id)) return settings_get(s, id) ? "S\202" : "No";
+    if (strcmp(value, "Wide") == 0) return "Panor.";
+    if (strcmp(value, "Stretch") == 0) return "Estirar";
+    return value;
+}
+
 static void draw_setting(GAME* game, Settings s, SettingId id, PxRect row)
 {
     PxRect pill = { row.x + row.w - PILL_W - PILL_INSET, row.y + (row.h - PILL_H) / 2, PILL_W, PILL_H };
     float x = row.x + ROW_TEXT_X;
     float room = pill.x - TEXT_GAP - x;
     framed(game->graph, row, k_row_edge, k_row);
-    text(game, settings_label(id), x, row.y + ROW_LABEL_Y, fitting(settings_label(id), TEXT_SCALE, room), k_text);
-    text(game, settings_note(id), x, row.y + ROW_NOTE_Y, fitting(settings_note(id), NOTE_SCALE, room), k_note);
+    const char* label = s_es[id].label ? s_es[id].label : settings_label(id);
+    const char* note = s_es[id].note ? s_es[id].note : settings_note(id);
+    text(game, label, x, row.y + ROW_LABEL_Y, fitting(label, TEXT_SCALE, room), k_text);
+    text(game, note, x, row.y + ROW_NOTE_Y, fitting(note, NOTE_SCALE, room), k_note);
     fill(game->graph, pill, pill_colour(s, id));
-    const char* value = settings_value_text(s, id);
+    const char* value = value_es(s, id);
     text_centred(game, value, pill, fitting(value, TEXT_SCALE, PILL_W - PILL_TEXT_MARGIN), k_white);
 }
 
@@ -266,7 +294,7 @@ static void arrow(GRAPH* graph, PxRect r, u8* texture)
     soft_texture(graph, a, texture, ARROW_DIM);
 }
 
-/* "1 of 2", not "1/2": the font's '/' is a picture. */
+/* "1 de 2", not "1/2": the font's '/' is a picture. */
 static void draw_pager(GAME* game, int sheet, int sheets)
 {
     char label[16];
@@ -276,7 +304,7 @@ static void draw_pager(GAME* game, int sheet, int sheets)
     if (sheet < sheets - 1) {
         arrow(game->graph, bottom_layout_pager_down(), s_arrow_down);
     }
-    snprintf(label, sizeof(label), "%d of %d", sheet + 1, sheets);
+    snprintf(label, sizeof(label), "%d de %d", sheet + 1, sheets);
     PxRect room = bottom_layout_pager_label();
     text_centred(game, label, room, fitting(label, NOTE_SCALE, room.w), k_note);
 }
@@ -297,13 +325,13 @@ static void name_plate(GAME* game, const char* label, float x, float y)
     gSPMatrix(POLY_OPA_DISP++, &Mtx_clear, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     CLOSE_POLY_OPA_DISP(graph);
     PxRect plate = { x, y, PLATE_RIGHT - PLATE_LEFT, PLATE_TOP - PLATE_BOTTOM };
-    text_centred(game, label, plate, TEXT_SCALE, k_plate_text);
+    text_centred(game, label, plate, fitting(label, TEXT_SCALE, plate.w), k_plate_text);
 }
 
 static void draw_options(GAME* game, Settings s, SettingsPage page, int sheet)
 {
     PxRect title = bottom_layout_title();
-    name_plate(game, "Options", title.x, title.y + (title.h - (PLATE_TOP - PLATE_BOTTOM)) / 2);
+    name_plate(game, "Opciones", title.x, title.y + (title.h - (PLATE_TOP - PLATE_BOTTOM)) / 2);
     int size = settings_page_size(page);
     int sheets = bottom_layout_option_sheets(size);
     bool paged = sheets > 1;
@@ -326,7 +354,8 @@ static void draw_options(GAME* game, Settings s, SettingsPage page, int sheet)
         } else {
             framed(game->graph, tab, k_row_edge, k_row);
         }
-        text_centred(game, settings_page_name((SettingsPage)p), tab, TEXT_SCALE, open ? k_white : k_text);
+        const char* title_es = p == SETTINGS_PAGE_GAME ? "Juego" : "Pruebas";
+        text_centred(game, title_es, tab, fitting(title_es, TEXT_SCALE, tab.w), open ? k_white : k_text);
     }
 }
 
