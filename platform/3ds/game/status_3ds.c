@@ -159,14 +159,14 @@ void status3ds_loading(const char* what)
 void status3ds_fatal(const char* message)
 {
     fprintf(stderr, "[boot] FATAL: %s\n", message);
-    screen_message(COLOR_ERROR, GAME_TITLE " can't start", message, "Press START to exit.");
+    screen_message(COLOR_ERROR, "No se puede iniciar el juego", message, "Pulsa START para salir.");
     wait_for(KEY_START);
 }
 
 bool status3ds_warning(const char* message)
 {
     fprintf(stderr, "[boot] warning: %s\n", message);
-    screen_message(COLOR_WARNING, "Before you play", message, "Press A to continue.");
+    screen_message(COLOR_WARNING, "Antes de jugar", message, "Pulsa A para continuar.");
     bool go_on = wait_for(KEY_A) != 0;
     screen_clear();
     gfxFlushBuffers();
@@ -176,7 +176,7 @@ bool status3ds_warning(const char* message)
 bool status3ds_ask(const char* heading, const char* message)
 {
     fprintf(stderr, "[boot] asked: %s\n", message);
-    screen_message(COLOR_WARNING, heading, message, "A: try anyway    START: quit");
+    screen_message(COLOR_WARNING, heading, message, "A: probar igualmente   START: salir");
     bool go_on = (wait_for(KEY_A | KEY_START) & KEY_A) != 0;
     fprintf(stderr, "[boot] %s\n", go_on ? "trying anyway" : "quit");
     screen_clear();
@@ -246,7 +246,7 @@ static void draw_audio(int row)
 {
     Audio3dsStatus a = audio3ds_status();
     if (!a.output_on) {
-        console_row_print(row, W, "Audio off (see ac3ds.log)");
+        console_row_print(row, W, "Sin sonido (ver ac3ds.log)");
     } else if (a.mixer_core < 0) {
         console_row_print(row, W, "Audio game thread %lums lvl %lu%% under %lu", (unsigned long)a.queued_ms,
                           (unsigned long)a.level_percent, (unsigned long)a.underruns);
