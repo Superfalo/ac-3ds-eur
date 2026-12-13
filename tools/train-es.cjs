@@ -87,7 +87,7 @@ function repack(a,key,count,convert) {
   console.log(key,{changed,used,capacity:data.length});
   return changed;
 }
-// PAL 10950..10982 correspond to US 1124..1156. Keep US choice IDs,
+// The live train script is 10950..10982 in both regions. Leave the old 1124 block intact. Keep US choice IDs,
 // jumps, keyboard requests and exits. PAL timing and animation are approximate.
 function train(src,b,id) {
   const out=[];
@@ -99,11 +99,11 @@ function train(src,b,id) {
   }
   const ops={
     '050000':'7f04','010003':'7f02','040000':'7f1a','040005':'7f2f','040012':'7f24',
-    '04000b':'7f21','04000c':'7f22','040009':'7f1f','04000a':'7f1e','040008':'7f20','040007':'7f1d',
+    '04000b':'7f21','04000c':'7f22207f76','040009':'7f1f','04000a':'7f1e','040008':'7f20','040007':'7f1d',
     '090005':'7f09090001','090006':'7f09090002','050001':'7f55',
-    '05000d':'7f090900017f090000fe','ff0001003c':'7f0328',
+    '05000d':'7f72','ff0001003c':'7f5a14',
     '0a0006':'7f5100','0a0007':'7f5101','050004':'7f06',
-    '05000e':'','ff00000f':'','060000':'7f090000ff'
+    '05000e':'7f73','ff00000f':'','060000':'7f090000ff'
   };
   for(let j=0;j<b.length;) {
     const c=b[j++];
@@ -114,23 +114,18 @@ function train(src,b,id) {
     j=end;
     if(k.startsWith('020000')||k.startsWith('020001')) {
       const cmd=k.startsWith('020001')?'7f17':'7f16';
-      const refs=id===1155?'00c600de':k.slice(6);
+      const refs=id===10981?'00c600de':k.slice(6);
       return tail(cmd+refs);
     }
     if(k==='050005') {
-      // Retain the US phone animation, closing page and event transition.
-      emit('7f077f04cd7f027f090900017f51007f05969696');
-      out.push(...Buffer.from('Listo. Todo arreglado.'));
-      emit('7f5101cd7f031e');
-      out.push(...Buffer.from('Ya he vuelto!'));
-      return tail('7f0e046f');
+      return tail('7f07cd7f00');
     }
     if(k==='010001'||k==='010002'||k==='0c00002ad4') {
-      if([1132,1133,1137,1146,1147].includes(id))return tail('7f0e');
-      return tail([1136,1138].includes(id)?'7f00':'7f01');
+      if(id===10963)return tail('7f0e2ad4');
+      return tail(src.at(-1)===0?'7f00':'7f01');
     }
     if(k.startsWith('01000400')) emit('7f03'+k.slice(-2));
-    else if(k==='0100090084') continue;
+    else if(k==='0100090084') emit('7f059696967f5284');
     else if(k.startsWith('0600') && k!=='060000') {
       const emote=parseInt(k.slice(-2),16);
       assert(emote>=2 && emote<=33);
@@ -164,7 +159,7 @@ try {
     return row;
   }),598); // Nine choices are identical in both editions.
   assert.equal(repack(files['forest_2nd.arc'].bytes,'message',16273,(v,i)=>
-    i>=1124&&i<=1156?train(v,msg[i+9826],i):v),33);
+    i>=10950&&i<=10982?train(v,msg[i],i):v),33);
   fs.copyFileSync(usa,dest,fs.constants.COPYFILE_EXCL);
   const output=fs.openSync(dest,'r+');
   try {
