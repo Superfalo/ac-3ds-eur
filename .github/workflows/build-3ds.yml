@@ -26,10 +26,14 @@ jobs:
           test -f /opt/devkitpro/cmake/3DS.cmake
           cmake --version
           ninja --version
+      # ja_calc.c includes msl/ but the tracked directory is Msl/.
+      - name: Resolve Msl include on case-sensitive Linux
+        working-directory: include/PowerPC_EABI_Support
+        run: test -e msl || ln -s Msl msl
       - name: Configure and build
         run: |
           cmake -S platform/3ds -B build/3ds -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/3DS.cmake
-          cmake --build build/3ds --parallel 2
+          cmake --build build/3ds --parallel 4
           test -s build/3ds/ac3ds.3dsx
       - name: Save 3DSX
         uses: actions/upload-artifact@v4
