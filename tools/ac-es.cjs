@@ -8,7 +8,11 @@ const os = require('node:os');
 const {execFileSync} = require('node:child_process');
 const assert = require('node:assert/strict');
 const [tool, usa, eur, dest] = process.argv.slice(2);
-assert(dest && /\.iso$/i.test(dest) && !fs.existsSync(dest), 'Choose a new .iso output path');
+const check=process.argv.includes('--check'),verify=process.argv.includes('--verify');
+assert(!(check&&verify),'Choose either --check or --verify');
+assert(dest && /\.iso$/i.test(dest),'Specify a .iso destination');
+if(verify)assert(fs.existsSync(dest),'Missing converted ISO');
+else if(!check)assert(!fs.existsSync(dest),'Choose a new .iso output path');
 const hex = s => Buffer.from(s, 'hex');
 function read(fd, pos, len) {
   const b = Buffer.alloc(len);
@@ -129,8 +133,73 @@ function commonWords(a,b) {
   return [...x].some(w=>y.has(w));
 }
 // Original Spanish adaptations for missing PAL text. Brackets preserve
-// US controls. The five-way menu keeps the complete US branch table.
+// US controls. Each menu keeps the complete US branch table.
 const edited={
+  "7231": "\u00a1Bueno, adi\u00f3s!|[00]",
+  "7232": "\u00a1Cu\u00eddate mucho!|[00]",
+  "7233": "\u00a1Cu\u00eddate!|[00]",
+  "7234": "\u00a1Hasta pronto!|[00]",
+  "7235": "Ya hablaremos.|[00]",
+  "7236": "Vuelve a escribirme.|[00]",
+  "7237": "Escr\u00edbeme pronto.|[00]",
+  "7238": "\u00a1A ver si quedamos!|[00]",
+  "7239": "Ven a verme un d\u00eda.|[00]",
+  "7240": "Hablamos pronto.|[00]",
+  "7241": "Eso es todo por hoy.|[00]",
+  "7242": "\u00a1Sal\u00fadame si me ves!|[00]",
+  "7243": "Hasta otra.|[00]",
+  "7244": "\u00a1A ver si me ayudas!|[00]",
+  "7245": "Espero verte ma\u00f1ana.|[00]",
+  "7246": "Espero verte pronto.|[00]",
+  "7247": "\u00a1Que tengas buen d\u00eda!|[00]",
+  "7248": "\u00a1Hasta la pr\u00f3xima!|[00]",
+  "7249": "Espero tu respuesta...|[00]",
+  "7250": "Cont\u00e9stame pronto.|[00]",
+  "13538": "Llamar|[00]",
+  "15834": "\u00bfQuieres leer una|[50e11ed704]melod\u00eda del [50e11ed704]pueblo o|descargar el programa|de lectura al [50198cdc08]e-Reader?",
+  "15835": "Pon el [50198cdc08]e-Reader en la|[50198cdc10]Game Boy Advance y|con\u00e9ctala a la [50198cdc08]Nintendo|[50198cdc08]GameCube.[04]|[02]Prepara el [50198cdc08]e-Reader|para leer una tarjeta|[50e11ed711]Animal Crossing-e.[0308]|Pulsa el [5032877d08]Bot\u00f3n A.[04]|[02][05c35f00]Pasa la tarjeta de la[0308]|[05c35f00]melod\u00eda por el e-Reader.[5904][09090001]|[01]",
+  "15836": "Lo siento,[0306] no he podido|leer la tarjeta.[04]|[02]Revisa la conexi\u00f3n[0308] y|vuelve a intentarlo.|[00]",
+  "15837": "Lo siento,[0306] no he podido|descargar el programa|al [50198cdc08]e-Reader.[04]|[02]Revisa la conexi\u00f3n[0308] y|vuelve a intentarlo.|[00]",
+  "15838": "Pon el [50198cdc08]e-Reader en la|[50198cdc11]Game Boy Advance y|con\u00e9ctala a la [50198cdc08]Nintendo|[50198cdc08]GameCube.[04]|[02]Pon el [50198cdc08]e-Reader en|modo [50e11ed70d][50e11ed70d]comunicaci\u00f3n.[0306]|Cuando est\u00e9 listo,|pulsa el [5032877d08]Bot\u00f3n A.[04]|[02]|[05c35f00]Descargando...[0308]|[05c35f00]Espera un momento.[5904][09090001]|[01]",
+  "15839": "La [50198cdc11]Game Boy Advance|no est\u00e1 bien conectada.[04]|[02]Revisa la conexi\u00f3n y|vuelve a intentarlo.|[00]",
+  "15840": "El [50198cdc08]e-Reader est\u00e1 listo.[04]|[02][090000ff]\u00bfQuieres leer ahora una|tarjeta [50e11ed711]Animal Crossing-e?",
+  "15851": "Lo siento, [1a],[0306]|pero para usar este|servicio debes ir a la|oficina de tu pueblo.|[00]",
+  "15852": "Muchas gracias por tu|visita.[0308] \u00a1Vuelve pronto!|[00]",
+  "15853": "Lo siento,[0304] tu buz\u00f3n est\u00e1|lleno[0308] y no podemos|enviarte m\u00e1s cartas.[04]|[02]Vuelve[0308] cuando hayas|vaciado el buz\u00f3n.[04]|[02]Gracias[0304] por usar la|[50e11ed719]terminal del e-Reader.|[00]",
+  "15854": "\u00a1Hola, [1a]![030c]|Gracias por usar la|[50e11ed719]terminal del e-Reader.[04]|[02]\u00bfQuieres leer una|tarjeta [50e11ed711]Animal Crossing-e?[04]|[02]\u00bfO prefieres descargar|el programa de lectura|al [50198cdc08]e-Reader?",
+  "15855": "Pon el [50198cdc08]e-Reader en la|[50198cdc08]Game Boy [50198cdc07]Advance y|con\u00e9ctala a la [50198cdc08]Nintendo|[50198cdc08]GameCube.[04]|[02]Pon el [50198cdc08]e-Reader en|modo [50e11ed70d]comunicaci\u00f3n.[0308]|Pulsa el [5032877d08]Bot\u00f3n A cuando|est\u00e9 listo.[04]|[02][05c35f00]Ya puedes pasar una[0308]|[05c35f00]tarjeta Animal Crossing-e.[5904][09090001]|[01]",
+  "15856": "Lo siento,[0306] no he podido|leer la tarjeta.[04]|[02]Revisa la conexi\u00f3n[0308] y|vuelve a intentarlo.[04]|[02]Muchas gracias[0304]|por tu visita.|[00]",
+  "15857": "Lo siento,[0306] no he podido|descargar el programa|al [50198cdc08]e-Reader.[04]|[02]Vuelve a intentarlo[0308]|tras revisar la conexi\u00f3n.[04]|[02]Gracias[0304] por tu visita.|[00]",
+  "15858": "En ese caso,[0306] pon el|[50198cdc08]e-Reader en la [50198cdc08]Game Boy|[50198cdc07]Advance[0306] y con\u00e9ctala a|la [50198cdc11]Nintendo GameCube.[04]|[02]Pon el [50198cdc08]e-Reader en|modo [50e11ed70d]comunicaci\u00f3n.[0306]|Pulsa el [5032877d08]Bot\u00f3n A cuando|est\u00e9 listo.[04]|[02]|[05c35f00]Descargando...[0308]|[05c35f00]\u00a1Espera un momento![5904][09090001]|[01]",
+  "15859": "La [50198cdc11]Game Boy Advance|no est\u00e1 bien conectada.[04]|[02]Vuelve a intentarlo[0308]|tras revisar la conexi\u00f3n.[04]|[02]Gracias[0304] por tu visita.|[00]",
+  "15860": "Tu [50198cdc08]e-Reader ya puede|leer tarjetas.[04]|[02][090000ff]\u00bfQuieres leer una|tarjeta [50e11ed711]Animal Crossing-e?",
+  "15861": "Te he enviado a casa|por correo la carta[0304]|de esa tarjeta.[030c]|Gracias[0304] por tu visita.|[00]",
+  "15862": "Gracias.[0308] \u00a1Vuelve pronto!|[00]",
+  "15863": "Ya he analizado hoy la|tarjeta que acabas|de pasar.[04]|[02]Solo puedo analizar|cada tarjeta una vez|al d\u00eda.[04]|[02]Vuelve otro d\u00eda,|por favor.[0308] Gracias.|[00]",
+  "15864": "La carta de tu tarjeta|[50e11ed712]Animal Crossing-e ya|est\u00e1 en camino.[04]|[02]La recibir\u00e1s en el|pr\u00f3ximo reparto.[030c]|Gracias.|[00]",
+  "5339": "[09000017][05c35f00]No puedo leer ni guardar|datos en tu [05c35f00]tarjeta de|memoria.[04]|[02]Tengo que volver a la|pantalla del t\u00edtulo.[04]|[02]Comprueba que la|[50198cdc0b]Memory Card est\u00e9 bien|insertada[0308] e int\u00e9ntalo|de nuevo.|[00]",
+  "10306": "[0c050002][09000015]\u00a1Ja, ja![0306] Me lo figuraba.[0310]|[0900000e]\u00a1En [3c], el d\u00eda [3d],|[0306][1a]![04]|[02][090000ff]Esa noche,[0304] todo el mundo|estar\u00e1 junto al lago.[030c]|\u00a1T\u00fa tambi\u00e9n deber\u00edas|venir,[0306] [1c]!|[00]",
+  "11748": "[09000017]Lo siento much\u00edsimo,[0306]|pero hoy se celebra el|[50e11ed702]E3.[04]|[02]No aceptamos cartas.[030c]|Disculpa las molestias.[090000ff]|[01]",
+  "11749": "Oye,[0306] hoy se celebra el|[50e11ed702]E3.[04]|[02]No guardamos cartas|durante el [50e11ed702]E3.[030c]|[5100][05969696](\u00a1No damos abasto!)[5101][090000ff]|[01]",
+  "12259": "[09000015]\u00bfQuieres descargar el|programa de dise\u00f1os en|tu [50198cdc10]Game Boy Advance?[0314][04]|[02][090000ff]\u00bfO prefieres [0900000b]traer un|dise\u00f1o original de tu|[50198cdc10]Game Boy Advance?",
+  "12260": "[09000004]Ah,[0302] \u00bfseguro?[0310] [09000015]De acuerdo.[0310]|\u00a1Si necesitas algo,[0308]|no dudes en ped\u00edrmelo!|[00]",
+  "12269": "[090000ff]\u00bfLeo la tarjeta ahora|o quieres que prepare|tu [50198cdc08]e-Reader para leer|[0900000b]tarjetas Animal Crossing-e?",
+  "12288": "[090000ff]Pon[0306] el [50198cdc08]e-Reader en la|[50198cdc04]Game [50198cdc0b]Boy Advance|y con\u00e9ctala a la|[50198cdc11]Nintendo GameCube.[04]|[02]Sigue los pasos de la|[50198cdc10]Game Boy Advance hasta|que el [50198cdc08]e-Reader pueda|leer tarjetas.[04]|[02]Pulsa el [5032877d08]Bot\u00f3n A cuando|est\u00e9 todo listo.[04]|[02][05c35f00]Pasa ahora la tarjeta[0306]|[05c35f00]por el e-Reader para|[05c35f00]leer el dise\u00f1o.[5904][09090001]|[01]",
+  "12289": ".[0302].[0302].[0308]Qu\u00e9 raro.[04]|[02]Parece que la [50198cdc08]Game Boy|[50198cdc07]Advance y el [50198cdc08]e-Reader|no est\u00e1n bien conectados.[04]|[02]Comprueba que la|[50198cdc10]Game Boy Advance no|est\u00e9 apagada[0306] ni en|[50e11ed70a]modo pausa.[04]|[02]Cuando hayas revisado|la conexi\u00f3n, podr\u00e9|ayudarte.[04]|[02]Mientras tanto,[0308]|[0900000b]\u00bfpuedo hacer algo m\u00e1s|por ti?",
+  "12290": "[09000004]\u00a1Eh![0310] [0900000f]Qu\u00e9 raro.[0304] No he|podido[0304] leer nada...[04]|[02][09000015]Comprueba la conexi\u00f3n|y que la tarjeta sea la|correcta.[0308] \u00bfPuedes volver|a intentarlo?[04]|[02][090000ff]Mientras tanto,[0306] \u00bfhay[0308]|[0900000b]algo m\u00e1s que pueda|hacer por ti?",
+  "12291": "[09000004]\u00a1Eh![0310] [0900000f]Qu\u00e9 raro.[0304] No he|podido[0304] escribir nada...[04]|[02][09000015]\u00bfPuedes revisar todas|las conexiones[0308] y volver|a intentarlo?[04]|[02][090000ff]Mientras tanto,[0306] \u00bfhay[0308]|[0900000b]algo m\u00e1s que pueda|hacer por ti?",
+  "12292": "[090000ff]Pon[0306] el [50198cdc08]e-Reader en la|[50198cdc04]Game [50198cdc0b]Boy Advance|y con\u00e9ctala a la|[50198cdc11]Nintendo GameCube.[04]|[02]Pon la [50198cdc10]Game Boy Advance|en [50e11ed712]modo comunicaci\u00f3n.|Cuando est\u00e9 lista,|pulsa el [5032877d08]Bot\u00f3n A.[04]|[02]|[05c35f00]Enviando datos...[0306]|[05c35f00]\u00a1Espera un momento![5904][09090001]|[01]",
+  "12294": "[090000ff]\u00bfNecesitas algo m\u00e1s?[0308]|[0900000b]\u00bfEl qu\u00e9?",
+  "12295": "[09000015]\u00a1S\u00ed![0302] Eh,[0304] \u00a1claro que s\u00ed![0310]|[0900000b]\u00bfEn qu\u00e9 puedo ayudarte?|",
+  "12304": "[09000015]\u00a1Vale![0310] \u00a1Ya he terminado![04]|[02][090000ff]\u00bfQuieres leer una|tarjeta [50198cdc08]e-Reader?|",
+  "12305": "[090000ff]\u00bfNecesitas algo m\u00e1s?[0308]|[0900000b]\u00bfEl qu\u00e9?",
+  "13540": "[09000016]No apartes la mirada.[0310]|[09000017]Si lo haces,[0305] no podr\u00e9|curarte las penas del|coraz\u00f3n,[0306] [1c].|[00]",
+  "13542": "[09000001][030a]\u00a1Deja de lloriquear![0303]|\u00a1Venga, espabila[0304] un|poco,[0304] [1a]![04]|[02][09000016]\u00a1Pareces un beb\u00e9!|[00]",
+  "13544": "[09000017]S\u00ed,[0304] bueno,[0304] ya nos veremos.[030a]|En fin.[0308] Con permiso[0304].[0304].[0304].|[00]",
+  "13546": "[09000017]No te enteras de nada,|[0304]\u00bfverdad?[0310]|[09000016].[0304].[0304].[0304]Bueno,[0308] hasta luego.|[00]",
+  "13548": "[090000ff]Mira,[0304] no tengo tiempo[0308]|para charlar contigo,|[0304]\u00bfvale,[0308] [1c]?|[00]",
+  "13550": "No tengo ganas de hablar[0306].[0306].[0306].[030c]|[09000016]Por favor,[0306] \u00a1enti\u00e9ndelo!|[00]",
+  "16024": "[09000004]\u00a1Oye![0308] [09000012]\u00a1Qu\u00e9 bien te lo|sabes![0304] Todo el mundo[0304]|[090000ff]sabe que en [2e]|se acampa de maravilla.[04]|[02]Vale,[0306] me toca comprar|tu [74][31], \u00bfno?[0306]|[0c030016]\u00a1Aqu\u00ed tienes![04]|[02][0c03000d]\u00a1Espero que [3f] bayas|sean suficientes![04]|\u00a1Gracias por jugar!|[00]",
   "624": "[0900000b][030a]\u00bfY bien?[030c] \u00bfQuer\u00edas algo|o no,[0308] [1c]?|[00]",
   "625": "[09000017]\u00bfAh, s\u00ed?[0306] Vale.[04]|Si te acuerdas de lo que|ibas a decirme,[0304] av\u00edsame,|[0308][1c].|[00]",
   "626": "[09000016]\u00a1[1a]![030c] \u00a1Qu\u00e9 raro|est\u00e1s![0308] Si tienes algo|que decirme,[0303] \u00a1su\u00e9ltalo,|[0306][1c]!|[00]",
@@ -168,9 +237,10 @@ function editMessage(src,id){
       out.push(c);
     }
   }
-  if(id===12258){
-    const j=src.indexOf(hex('7f79'));assert(j>=0);
-    out.push(...src.subarray(j));
+  if(!edited[id].endsWith('[00]')&&!edited[id].endsWith('[01]')){
+    const seq=split(src,false),j=seq.findIndex(x=>isOp(x)&&isChoice(x));
+    assert(j>=0,'Missing original menu at '+id);
+    for(const x of seq.slice(j))if(isOp(x))out.push(127,...hex(x));else out.push(x);
   }
   const b=Buffer.from(out);
   assert.deepEqual(split(b,false).filter(isOp),split(src,false).filter(isOp),'Controls at '+id);
@@ -178,6 +248,39 @@ function editMessage(src,id){
 }
 // PAL moved the first-meeting dialogue to later blocks. Use both English
 // scripts as anchors and require the same events and variable IDs.
+// The earlier train sequence has its own branch destinations. Reuse
+// Spanish dialogue only, splicing in the original US menu or jump.
+function legacyTrain(rows,id,es,en,gender){
+  const k=id+9826;
+  const src=split(rows[id],false);
+  let dst=split(convert(rows[k],es[k],en[k],k,gender),false);
+  const menu=x=>isOp(x)&&isChoice(x);
+  const jump=x=>isOp(x)&&x.startsWith('0e');
+  if(id===1135){
+    const j=dst.indexOf('09090001');
+    assert(j>0);
+    dst=dst.slice(j+1);
+  }
+  if(src.some(menu)){
+    const i=src.findIndex(menu),j=dst.findIndex(menu);
+    assert.equal(src[i],dst[j]);
+    dst=dst.slice(0,j).concat(src.slice(i));
+  }else if(src.some(jump)){
+    const j=dst.findIndex(jump);
+    if(id===1134||id===1148){
+      assert(dst.includes('07'));
+      dst=['09090001',...dst.slice(0,dst.indexOf('07')+1),'04',205,'02','09090001',
+        0,...Buffer.from('Ya he vuelto!')];
+    }else if(j>=0)dst=dst.slice(0,j);
+    else{
+      assert.equal(dst.pop(),'00');
+    }
+    dst=dst.concat(src.slice(src.findIndex(jump)));
+  }
+  assert.deepEqual(dst.filter(isOp).filter(important),src.filter(isOp).filter(important));
+  assert.equal(slots(dst.filter(isOp)),slots(src.filter(isOp)));
+  return Buffer.from(dst.flatMap(x=>isOp(x)?[127,...hex(x)]:[x]));
+}
 function greetingIndex(i,src,rows) {
   if(i<11141||i>11282)return i;
   const j=i+(i<11212?525:i<11268?361:362);
@@ -290,6 +393,81 @@ function convert(src,es,en,id,gender) {
   return b;
 }
 
+// The USA engine uses repeated count labels that PAL leaves untranslated.
+const countLabels={
+  "piece": "pieza",
+  "pieces": "piezas",
+  "sheet": "hoja",
+  "sheets": "hojas",
+  "suit": "traje",
+  "suits": "trajes",
+  "bunch": "ramo",
+  "bunches": "ramos",
+  "bag": "bolsa",
+  "bags": "bolsas",
+  "turnip": "nabo",
+  "turnips": "nabos",
+  "book": "libro",
+  "books": "libros",
+  "inches": "pulgadas",
+  "yards": "yardas",
+  "miles": "millas",
+  "make yourself at home.": "Est\u00e1s en tu casa."
+};
+const creditRoles={
+  "Staff Credits": "Cr\u00e9ditos",
+  "Producer": "Producci\u00f3n",
+  "Character Animation": "Animaci\u00f3n",
+  "Character Design": "Dise\u00f1o de personajes",
+  "Screen Design": "Dise\u00f1o de pantalla",
+  "Interior Design": "Interiorismo",
+  "Field Design": "Dise\u00f1o del entorno",
+  "Effect Design": "Efectos",
+  "Event Design": "Eventos",
+  "Design Support": "Apoyo de dise\u00f1o",
+  "Sound Director": "Direcci\u00f3n de sonido",
+  "Field BGM": "M\u00fasica exterior",
+  "Indoor BGM": "M\u00fasica interior",
+  "Event BGM": "M\u00fasica de eventos",
+  "Sound Effect Program": "Efectos de sonido",
+  "Sound Support": "Apoyo de sonido",
+  "Script": "Guion",
+  "Program Director": "Direcci\u00f3n t\u00e9cnica",
+  "Program": "Programaci\u00f3n",
+  "NES Emulator Program": "Emulador de NES",
+  "Technical Support": "Soporte t\u00e9cnico",
+  "Supervisor": "Supervisi\u00f3n",
+  "Debug Support": "Apoyo de pruebas",
+  "Debug": "Pruebas",
+  "Special Thanks": "Agradecimientos",
+  "Executive Producer": "Producci\u00f3n ejecutiva",
+  "NOA Localization Team": "Localizaci\u00f3n de NOA",
+  "English Translation": "Traducci\u00f3n inglesa",
+  "English Writing & Editing": "Redacci\u00f3n inglesa",
+  "Localization Management": "Gesti\u00f3n de idiomas",
+  "NOA Engineering Team": "Ingenier\u00eda de NOA",
+  "Library Support Team": "Soporte de librer\u00edas"
+};
+function localLabel(v,i){
+  const key=v.toString('latin1');
+  if((i>=670&&i<=672)||(i>=1382&&i<=1532)||i===1901){
+    if(Object.hasOwn(countLabels,key))return encodeLabel(countLabels[key]);
+  }
+  // Credit positions differ between editions. Do not mix individual names by index.
+  if((i>=1258&&i<=1359)||(i>=1915&&i<=2038)){
+    for(const [role,es] of Object.entries(creditRoles)){
+      if(key.endsWith(role)){
+        const prefix=key.slice(0,-role.length);
+        if(!/[A-Za-z]/.test(prefix))return Buffer.concat([v.subarray(0,prefix.length),encodeLabel(es)]);
+      }
+    }
+    return v;
+  }
+}
+function encodeLabel(s){
+  const chars={'\u00e1':35,'\u00e9':124,'\u00ed':130,'\u00f1':135,'\u00f3':137,'\u00fa':143};
+  return Buffer.from([...s].map(c=>{const code=chars[c]??c.charCodeAt(0);assert(c.charCodeAt(0)<127||chars[c]);return code;}));
+}
 function unpack(a){
   assert.equal(a.toString('ascii',0,4),'Yaz0');
   const n=a.readUInt32BE(4);
@@ -372,6 +550,51 @@ function pack(b) {
   return result;
 }
 
+// Read back every byte, including the areas that must match the donor.
+function verifyImage(files){
+  const original=fs.openSync(usa,'r'),candidate=fs.openSync(dest,'r');
+  try{
+    const size=fs.fstatSync(original).size;
+    assert.equal(fs.fstatSync(candidate).size,size,'ISO size mismatch');
+    let position=0;
+    function unchangedUntil(end){
+      assert(end>=position&&end<=size);
+      while(position<end){
+        const n=Math.min(4*1024*1024,end-position);
+        assert(read(original,position,n).equals(read(candidate,position,n)),
+          'Unexpected change in '+position+'..'+(position+n-1));
+        position+=n;
+      }
+    }
+    for(const [name,{offset,bytes}] of Object.entries(files).sort((a,b)=>a[1].offset-b[1].offset)){
+      unchangedUntil(offset);
+      assert(read(candidate,offset,bytes.length).equals(bytes),'Incorrect content: '+name);
+      position+=bytes.length;
+    }
+    unchangedUntil(size);
+    console.log('Verified entire ISO:',size,'bytes');
+  }finally{fs.closeSync(original);fs.closeSync(candidate);}
+}
+function checkScript(a,original,spanish){
+  const data=member(a,'message_data.bin'),table=member(a,'message_data_table.bin');
+  let start=0,changed=0;
+  for(let id=0;id<original.length;id++){
+    const end=table.readUInt32BE(id*4);
+    assert(end>=start&&end<=data.length);
+    const row=data.subarray(start,end);
+    start=end;
+    if(row.equals(original[id]))continue;
+    const before=split(original[id],false),after=split(row,false);
+    const events=seq=>seq.filter(isOp).filter(important);
+    assert.deepEqual(events(after),events(before),'Branch or event mismatch: '+id);
+    assert(row.length<=1500,'Too long: '+id);
+    const visible=seq=>seq.some(c=>!isOp(c)&&c>32&&c!==205);
+    assert(!visible(before)||visible(after),'Lost dialogue at '+id);
+    changed++;
+  }
+  assert(member(a,'npc_name_str_table.bin').equals(spanish),'NPC names mismatch');
+  console.log('Checked script and names:',original.length,changed,spanish.length/8);
+}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ac3ds-es-'));
 try {
   function extract(file,name,lang='disc') {
@@ -405,6 +628,8 @@ try {
     return row;
   }),598); // Nine choices are identical in both editions.
   repack(files['forest_1st.arc'].bytes,'string',2047,(v,i)=>{
+    const label=localLabel(v,i);
+    if(label)return label;
     let b=es.strings[i];
     if(!v.length||!v.equals(en.strings[i]))return v;
     if(b[0]===128&&b[1]===8&&b[2]===19)b=b.subarray(8);
@@ -426,14 +651,31 @@ try {
   es.npc.copy(npc);
   const kept={},keep=(reason,i,v)=>{(kept[reason]??=[]).push(i);return v;};
   const table=member(a,'message_data_table.bin'),data=member(a,'message_data.bin');
-  const rows=Array.from({length:16273},(_,i)=>data.subarray(i?table.readUInt32BE(4*i-4):0,table.readUInt32BE(4*i)));
-  let converted=0,train=0,greetings=0;
+  const originalData=Buffer.from(data);
+  const rows=Array.from({length:16273},(_,i)=>originalData.subarray(i?table.readUInt32BE(4*i-4):0,table.readUInt32BE(4*i)));
+  let converted=0,train=0,greetings=0,legacy=0;
   repack(a,'message',16273,(v,i)=>{
     if(i<16||v.length<=2)return keep('reservedOrShortUS',i,v);
+    if(i>=1124&&i<=1156){
+      const b=legacyTrain(rows,i,es.msg,en.msg,gender);
+      assert(b.length<=1500);legacy++;converted++;
+      return b;
+    }
+    if(i>=5971&&i<=5974)return keep('placeholder',i,v);
+    if(i===1157||(i>=10983&&i<=10987))return keep('trainPadding',i,v);
     const j=es.msg[i].length<=5?greetingIndex(i,v,rows):i;
-    if(!edited[i]&&es.msg[j].length<=5)return keep('shortPAL',i,v);
+    if(!edited[i]&&es.msg[j].length<=5){
+      const label=v.toString('latin1');
+      if(/^(Dummy ?[0-9]|Cranky Guy extra)/.test(label))return keep('placeholder',i,v);
+      if(i===5068||i===14022)return keep('diagnostic',i,v);
+      if(i>=11288&&i<=11296)return keep('unknown',i,v);
+      return keep('shortPAL',i,v);
+    }
     try{
       const b=convert(v,es.msg[j],en.msg[j],i,gender);
+      // A PAL entry with only a line break and terminator is not dialogue.
+      const hasText=x=>split(x,false).some(c=>!isOp(c)&&c>32&&c!==205);
+      if(hasText(v)&&!hasText(b))return keep('emptyTranslation',i,v);
       if(i!==j)greetings++;
       converted++;
       if(i>=10950&&i<=10982)train++;
@@ -444,6 +686,9 @@ try {
     }
   });
   assert.equal(train,33);
+  assert.equal(legacy,33);
+  assert.equal(greetings,142);
+  checkScript(a,rows,es.npc);
   const rel=files['foresta.rel.szs'].bytes;
   const us=catalog(files['foresta.map'].bytes.toString('latin1'),rel,5);
   let items=0;
@@ -463,23 +708,19 @@ try {
   assert(compressed.length<=rel.length);
   rel.fill(0);compressed.copy(rel);
   delete files['foresta.map'];
-  console.log({converted,train,greetings,names,items,compressed:compressed.length});
+  console.log({converted,train,legacy,greetings,names,items,compressed:compressed.length});
   console.log('Kept USA',Object.fromEntries(Object.entries(kept).map(([k,v])=>[k,v.length])));
   if(process.argv.includes('--ids'))console.log(JSON.stringify(kept));
-  if(!process.argv.includes('--check')){
-  fs.copyFileSync(usa,dest,fs.constants.COPYFILE_EXCL);
-  const output=fs.openSync(dest,'r+');
-  try {
-    for(const {offset,bytes} of Object.values(files)){
-      assert.equal(fs.writeSync(output,bytes,0,bytes.length,offset),bytes.length);
-      assert(read(output,offset,bytes.length).equals(bytes));
-    }
-  } finally { fs.closeSync(output); }
-  console.log('Verified:',dest);
+  if(verify)verifyImage(files);
+  else if(!check){
+    fs.copyFileSync(usa,dest,fs.constants.COPYFILE_EXCL);
+    const output=fs.openSync(dest,'r+');
+    try {
+      for(const {offset,bytes} of Object.values(files)){
+        assert.equal(fs.writeSync(output,bytes,0,bytes.length,offset),bytes.length);
+        assert(read(output,offset,bytes.length).equals(bytes));
+      }
+    } finally { fs.closeSync(output); }
+    console.log('Verified:',dest);
   }
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
-
-
-
-
-
