@@ -1,0 +1,40 @@
+name: Build Nintendo 3DS
+
+on:
+  push:
+    branches: [3ds-port]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check build tools
+        run: |
+          if ! command -v cmake || ! command -v ninja; then
+            apt-get update
+            apt-get install -y --no-install-recommends cmake ninja-build
+          fi
+          test -f /opt/devkitpro/cmake/3DS.cmake
+          cmake --version
+          ninja --version
+      - name: Configure and build
+        run: |
+          cmake -S platform/3ds -B build/3ds -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/3DS.cmake
+          cmake --build build/3ds --parallel 2
+          test -s build/3ds/ac3ds.3dsx
+      - name: Save 3DSX
+        uses: actions/upload-artifact@v4
+        with:
+          name: ac3ds-3dsx-${{ github.sha }}
+          path: build/3ds/ac3ds.3dsx
+          if-no-files-found: error
+          retention-days: 14
