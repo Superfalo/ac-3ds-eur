@@ -735,7 +735,8 @@ extern int mMsg_CopyHour(u8* data, int start_idx, int len) {
     int command_len = mFont_CodeSize_idx_get(data, start_idx);
     u8 hour = Common_Get(time.rtc_time.hour);
     u8 hour_str[15];
-    int hour_len = mString_Load_HourStringFromRom2(hour_str, hour);
+    // Spanish dialogue uses 00..23. Reuse the two-digit minute formatter.
+    int hour_len = mString_Load_MinStringFromRom(hour_str, hour < 24 ? hour : 0);
     int new_len = mMsg_MoveDataCut(data, start_idx + hour_len, start_idx + command_len, len, FALSE);
 
     mMsg_CopyString(&data[start_idx], hour_str, hour_len);
@@ -892,17 +893,11 @@ extern int mMsg_CopyIslandName(u8* data, int start_idx, int len, u32 capitalize)
 }
 
 extern int mMsg_CopyAmPm(mMsg_Window_c* msg_p, u8* data, int start_idx, int len) {
-    int new_len;
     int command_len = mFont_CodeSize_idx_get(data, start_idx);
-    u8 str[15];
-    int str_len;
-
-    mString_Load_StringFromRom(str, sizeof(str), (msg_p->status_flags & mMsg_STATUS_FLAG_USE_AM) ? 1 : 2);
-    str_len = mMsg_Get_Length_String(str, sizeof(str));
-    new_len = mMsg_MoveDataCut(data, start_idx + str_len, start_idx + command_len, len, FALSE);
-
-    mMsg_CopyString(&data[start_idx], str, str_len);
-    return new_len;
+    // The converter keeps this marker for compatibility with older builds.
+    int dst = start_idx > 0 && data[start_idx - 1] == CHAR_SPACE ? start_idx - 1 : start_idx;
+    (void)msg_p;
+    return mMsg_MoveDataCut(data, dst, start_idx + command_len, len, FALSE);
 }
 
 extern int mMsg_CopyRamdomNumber2(u8* data, int start_idx, int len) {
