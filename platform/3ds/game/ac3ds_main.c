@@ -126,14 +126,14 @@ static void open_log(void)
 static void report_memory(void)
 {
     Heap3dsReport h = heap3ds_report();
-    status3ds_step("Memory: malloc %lu MB, pool %lu MB", (unsigned long)(h.layout.malloc_bytes / MB),
+    status3ds_step("Memoria: malloc %lu MB, reserva %lu MB", (unsigned long)(h.layout.malloc_bytes / MB),
                    (unsigned long)(h.layout.pool_bytes / MB));
-    status3ds_step("  %lu MB free, image end %08X", (unsigned long)(h.available_bytes / MB), pc_image_end);
+    status3ds_step("  %lu MB libres, fin de imagen %08X", (unsigned long)(h.available_bytes / MB), pc_image_end);
     if (h.shrink_steps != 0) {
-        status3ds_step("  (linear block shrunk %lu times)", (unsigned long)h.shrink_steps);
+        status3ds_step("  (bloque lineal reducido %lu veces)", (unsigned long)h.shrink_steps);
     }
     if (h.layout.tight) {
-        status3ds_step("  under the usual %lu MB (original 3DS)", (unsigned long)(h.needed_bytes / MB));
+        status3ds_step("  menos de los %lu MB habituales (3DS original)", (unsigned long)(h.needed_bytes / MB));
     }
 }
 
@@ -151,9 +151,9 @@ static bool supported_console(bool is_new)
     if (is_new) {
         return true;
     }
-    return status3ds_ask("An original 3DS or 2DS",
-                         "This game was made for the New Nintendo 3DS and hasn't been tested on the original "
-                         "3DS or 2DS.");
+    return status3ds_ask("3DS o 2DS original",
+                         "Este juego se ha creado para New Nintendo 3DS y no se ha probado en "
+                         "3DS ni 2DS originales.");
 }
 
 static bool enough_memory(bool is_new)
@@ -163,13 +163,13 @@ static bool enough_memory(bool is_new)
         return true;
     }
     char message[320];
-    snprintf(message, sizeof(message), "Not enough memory: %lu MB free, %lu MB needed.\n\n%s",
+    snprintf(message, sizeof(message), "Memoria insuficiente. Hay %lu MB libres y se necesitan %lu MB.\n\n%s",
              (unsigned long)(h.available_bytes / MB),
              (unsigned long)((is_new ? h.needed_bytes : h.tight_needed_bytes) / MB),
-             is_new ? "Start the Homebrew Launcher from Download Play (or another game or app), then start "
-                      "Animal Crossing again."
-                    : "On an original 3DS or 2DS, install the .cia version: it asks the system for more "
-                      "memory than the Homebrew Launcher can give.");
+             is_new ? "Abre Homebrew Launcher desde Modo descarga u otro juego y vuelve a iniciar "
+                      "Animal Crossing."
+                    : "En una 3DS o 2DS original, instala el archivo .cia para disponer de "
+                      "memoria adicional al iniciar el juego.");
     status3ds_fatal(message);
     return false;
 }
@@ -184,8 +184,8 @@ static bool enter_data_folder(void)
     if (chdir(DATA_DIR) == 0) {
         return true;
     }
-    status3ds_fatal("The folder " DATA_DIR "/ couldn't be opened or made on the SD card.\n\n"
-                    "Check that the SD card isn't locked or full.");
+    status3ds_fatal("No se pudo abrir ni crear la carpeta " DATA_DIR "/ en la tarjeta SD.\n\n"
+                    "Comprueba si la tarjeta SD tiene espacio y permite escribir.");
     return false;
 }
 
@@ -194,9 +194,9 @@ static bool check_sound_firmware(void)
     DspFirmware fw = dsp_firmware_load();
     bool go_on = true;
     if (fw.data == NULL) {
-        go_on = status3ds_warning("There will be no sound: the 3DS's sound firmware isn't on the SD card.\n\n"
-                          "To add it, open the Rosalina menu (L + Down + SELECT), then Miscellaneous "
-                          "options, then Dump DSP firmware, and start the game again.");
+        go_on = status3ds_warning("Sin sonido. Falta el firmware DSP de la 3DS en la tarjeta SD.\n\n"
+                          "Abre Rosalina (L + Abajo + SELECT), elige Miscellaneous "
+                          "options y luego Dump DSP firmware. Reinicia el juego.");
     }
     free(fw.data);
     return go_on;
@@ -204,32 +204,32 @@ static bool check_sound_firmware(void)
 
 static bool load_game(void)
 {
-    status3ds_loading("Starting the graphics...");
+    status3ds_loading("Iniciando el sistema de video...");
     if (!frame3ds_init()) {
-        status3ds_fatal("The graphics couldn't start.\n\nRestart the console and try again.");
+        status3ds_fatal("Fallo al iniciar el sistema de video.\n\nReinicia la consola e intenta de nuevo.");
         return false;
     }
-    status3ds_step("Graphics ready");
-    status3ds_loading("Reading your disc image...");
+    status3ds_step("Sistema de video listo");
+    status3ds_loading("Leyendo la imagen del disco...");
     if (!disc3ds_open()) {
         return false;
     }
-    status3ds_step("Disc image open");
-    status3ds_loading("Loading the game...");
+    status3ds_step("Imagen del disco abierta");
+    status3ds_loading("Cargando el juego...");
     if (!pc_assets_init()) {
         char message[320];
         snprintf(message, sizeof(message),
-                 "The game's data couldn't be read from %.120s.\n\n"
-                 "The file may be incomplete or damaged: copy it to the SD card again, or dump your disc again.",
+                 "No se pudieron leer los datos de %.120s.\n\n"
+                 "Vuelve a copiar el archivo a la tarjeta SD o crea otra imagen del disco.",
                  disc3ds_name());
         status3ds_fatal(message);
         return false;
     }
-    status3ds_step("Assets loaded; starting the game");
+    status3ds_step("Datos cargados. Iniciando el juego");
     if (!check_sound_firmware()) {
         return false;
     }
-    status3ds_loading("Starting the game...");
+    status3ds_loading("Iniciando el juego...");
     return true;
 }
 
@@ -257,7 +257,7 @@ int main(int argc, char** argv)
     gfxInitDefault();
     backlight3ds_init();
     status3ds_init();
-    status3ds_loading("Loading...");
+    status3ds_loading("Cargando...");
 
     if (boot()) {
         s_game_started = true;
