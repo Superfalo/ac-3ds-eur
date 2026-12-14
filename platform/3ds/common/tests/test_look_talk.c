@@ -127,8 +127,8 @@ static void test_the_tone_steps_name_the_tone(void)
     CHECK(look_talk_step(next_of(tone, 3)).effect == LOOK_TALK_TONE_BACK);
     CHECK(markup_has(tone, state(false, 3), look_talk_tone_name(3)));
     CHECK(markup_has(darker, state(false, 7), look_talk_tone_name(7)));
-    CHECK(markup_has(lighter, state(true, 0), "lightest"));
-    CHECK(markup_has(darker, state(true, LOOK_TONES - 1), "darkest"));
+    CHECK(markup_has(lighter, state(true, 0), "claro"));
+    CHECK(markup_has(darker, state(true, LOOK_TONES - 1), "oscuro"));
     CHECK(!markup_has(darker, state(true, LOOK_TONES - 1), look_talk_tone_name(LOOK_TONES - 1)));
 }
 
@@ -198,7 +198,7 @@ static void test_choice_strings(void)
         uint8_t bytes[STRING_LEN];
         CHECK(s != NULL && strlen(s) <= STRING_LEN && gc_msg_text(gc_msg_start(bytes, sizeof(bytes)), s).ok);
     }
-    CHECK(strcmp(look_talk_string(LOOK_TALK_STRING_CHANGE), "Change my look") == 0);
+    CHECK(strcmp(look_talk_string(LOOK_TALK_STRING_CHANGE), "Cambiar aspecto") == 0);
     CHECK(LOOK_TALK_STRING_CHANGE == PORT_STRING_LOOK_FIRST);
     CHECK(look_talk_string(LOOK_TALK_STRING_CHANGE - 1) == NULL);
     CHECK(look_talk_string(LOOK_TALK_STRING_END) == NULL);
