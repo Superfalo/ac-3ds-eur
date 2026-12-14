@@ -204,21 +204,9 @@ static void banti_chk_anime_start() {
         banti.day_anim.state = banti_ANIM_STATE_PLAYING;
     }
 
-    if (banti.displayed_time.hour == 0 || banti.displayed_time.hour == 12) {
-        work0 = 12;
-    } else if (banti.displayed_time.hour > 11) {
-        work0 = banti.displayed_time.hour - 12;
-    } else {
-        work0 = banti.displayed_time.hour;
-    }
-
-    if (Common_Get(time.rtc_time.hour) == 0 || Common_Get(time.rtc_time.hour) == 12) {
-        work1 = 12;
-    } else if (Common_Get(time.rtc_time.hour) > 11) {
-        work1 = Common_Get(time.rtc_time.hour) - 12;
-    } else {
-        work1 = Common_Get(time.rtc_time.hour);
-    }
+    /* Animate the same 24-hour digits that the town clock displays. */
+    work0 = banti.displayed_time.hour;
+    work1 = Common_Get(time.rtc_time.hour);
 
     disp0 = work0 / 10;
     disp1 = work1 / 10;
@@ -492,20 +480,9 @@ static void banti_draw_jikan(Gfx** gfx_pp, GAME_PLAY* play, int alpha) {
     gDPSetEnvColor(gfx_pp[0]++, 60, 25, 10, a);
 
     now_hour = banti.displayed_time.hour;
-    if (now_hour == 0 || now_hour == 12) {
-        now_hour = 12;
-    } else if (now_hour > 11) {
-        now_hour -= 12;
-    }
-
     next_hour = banti.next_time.hour;
-    if (next_hour == 0 || next_hour == 12) {
-        next_hour = 12;
-    } else if (next_hour > 11) {
-        next_hour -= 12;
-    }
 
-    banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.hour_upper_anim, now_hour / 10, next_hour / 10, TRUE, 0);
+    banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.hour_upper_anim, now_hour / 10, next_hour / 10, FALSE, 0);
     banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.hour_lower_anim, now_hour % 10, next_hour % 10, FALSE, 1);
 
     banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.min_upper_anim, banti.displayed_time.min / 10,
@@ -514,8 +491,6 @@ static void banti_draw_jikan(Gfx** gfx_pp, GAME_PLAY* play, int alpha) {
                          banti.next_time.min % 10, FALSE, 3);
 }
 
-extern u8 clk_win_pm_tex_rgb_ia8[];
-extern u8 clk_win_am_tex_rgb_ia8[];
 
 extern Gfx clk_win_mode[];
 
@@ -530,7 +505,6 @@ extern u8 clk_win_sat_tex_rgb_ia8[];
 extern Gfx clk_win_youbiT_model[];
 extern Gfx clk_win_maruT_model[];
 extern Gfx clk_win_maru2T_model[];
-extern Gfx clk_win_ampmT_model[];
 
 extern void banti_draw(GAME_PLAY* play) {
     static u8* week_tex_table[lbRTC_WEEK] = { clk_win_sun_tex_rgb_ia8, clk_win_mon_tex_rgb_ia8, clk_win_tue_tex_rgb_ia8,
@@ -567,7 +541,6 @@ extern void banti_draw(GAME_PLAY* play) {
 
         {
             Gfx** gfx_pp;
-            u8* am_pm_tex = banti.displayed_time.hour < 12 ? clk_win_am_tex_rgb_ia8 : clk_win_pm_tex_rgb_ia8;
             int alpha;
             u8 a;
             Gfx* gfx;
@@ -620,11 +593,6 @@ extern void banti_draw(GAME_PLAY* play) {
             }
 
             a = alpha;
-            gDPSetPrimColor(gfx_pp[0]++, 0, a, 255, 255, 120, a);
-            gDPSetEnvColor(gfx_pp[0]++, 70, 10, 10, a);
-            gSPSegment(gfx_pp[0]++, G_MWO_SEGMENT_A, am_pm_tex);
-            gSPDisplayList(gfx_pp[0]++, clk_win_ampmT_model);
-
             gDPSetPrimColor(gfx_pp[0]++, 0, a, 255, 255, 0, a);
             gDPSetEnvColor(gfx_pp[0]++, 70, 50, 50, a);
             gSPDisplayList(gfx_pp[0]++, clk_win_maruT_model);
