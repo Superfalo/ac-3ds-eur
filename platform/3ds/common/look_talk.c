@@ -41,36 +41,36 @@ _Static_assert(LOOK_TALK_STRING_END - LOOK_TALK_STRING_TONE_FIRST == LOOK_TONES,
 _Static_assert(GROUPS * PER_GROUP == LOOK_TONES, "every tone in a group");
 
 static const char* const k_lines[SLOT_ROVER_ASK] = {
-    [SLOT_MENU] = "Appearance service.{w8} Which\nfeature shall I adjust?",
-    [SLOT_MENU_AGAIN] = "Adjustment stored.{w8} Shall I\nadjust another feature?",
-    [SLOT_FACE] = "Current face displayed.{w8}\nPlease select an adjustment.",
-    [SLOT_FACE_NEXT] = "Face changed.\nHow is this one?",
-    [SLOT_FACE_PREV] = "Face changed.\nHow is this one?",
-    [SLOT_FACE_BACK] = "Original face restored.",
-    [SLOT_TONE] = "Skin tone: %s.\nPlease select an adjustment.",
-    [SLOT_TONE_LIGHTER] = "Tone changed to %s.\nHow is this one?",
-    [SLOT_TONE_DARKER] = "Tone changed to %s.\nHow is this one?",
-    [SLOT_TONE_BACK] = "Original skin tone restored.",
-    [SLOT_DONE] = "Adjustment complete.{w8} You\nlook splendid, {name}.",
+    [SLOT_MENU] = "Cambio de aspecto.{w8}\n\277Qu\351 quieres cambiar?",
+    [SLOT_MENU_AGAIN] = "Cambio guardado.{w8}\n\277Algo m\341s?",
+    [SLOT_FACE] = "Esta es tu cara.{w8}\nElige un cambio.",
+    [SLOT_FACE_NEXT] = "Cara nueva.\n\277Qu\351 te parece?",
+    [SLOT_FACE_PREV] = "Cara nueva.\n\277Qu\351 te parece?",
+    [SLOT_FACE_BACK] = "Vuelves a tener tu cara.",
+    [SLOT_TONE] = "Tono de piel: %s.\nElige un cambio.",
+    [SLOT_TONE_LIGHTER] = "Nuevo tono: %s.\n\277Qu\351 te parece?",
+    [SLOT_TONE_DARKER] = "Nuevo tono: %s.\n\277Qu\351 te parece?",
+    [SLOT_TONE_BACK] = "Has vuelto al tono inicial.",
+    [SLOT_DONE] = "Todo listo.{w8} \241Te queda\ngenial, {name}!",
 };
 
 static const char* const k_limit_lines[2] = {
-    "This is the lightest tone\navailable.",
-    "This is the darkest tone\navailable.",
+    "Este es el tono m\341s claro.",
+    "Este es el tono m\341s oscuro.",
 };
 
-static const char* const k_rover_ask = ROVER_PLAIN "Say, while I'm gettin' to\nknow ya...{p}" ROVER_HAPPY
-                                                   "How would ya describe your\nskin tone?";
-static const char* const k_rover_group = ROVER_PLAIN "Which one's closest?";
-static const char* const k_rover_set = ROVER_LAUGH "%s it is!{w8}\nLookin' good, {name}!";
+static const char* const k_rover_ask = ROVER_PLAIN "Ya que nos estamos\nconociendo...{p}" ROVER_HAPPY
+                                                   "\277De qu\351 tono dir\355as\nque es tu piel?";
+static const char* const k_rover_group = ROVER_PLAIN "\277Cu\341l se parece m\341s?";
+static const char* const k_rover_set = ROVER_LAUGH "\241%s, pues!{w8}\n\241Te sienta bien, {name}!";
 
 static const char* const k_strings[LOOK_TALK_STRING_TONE_FIRST - LOOK_TALK_STRING_CHANGE] = {
-    "Change my look", "Face",    "Skin tone",    "That's all",    "Next face",   "Previous face", "Keep this one",
-    "Put it back",    "Lighter", "Darker",       "Light shades",  "Medium shades", "Dark shades",
+    "Cambiar aspecto", "Cara",    "Tono de piel",    "Nada m\341s",    "Otra cara",   "Cara anterior", "Me quedo esta",
+    "Como antes",    "M\341s claro", "M\341s oscuro",       "Tonos claros",  "Tonos medios", "Tonos oscuros",
 };
 
 static const char* const k_tone_names[LOOK_TONES] = {
-    "Fair", "Light", "Peach", "Golden", "Tan", "Caramel", "Bronze", "Brown", "Deep brown",
+    "Muy claro", "Claro", "Melocot\363n", "Dorado", "Moreno", "Caramelo", "Bronce", "Marr\363n", "Marr\363n oscuro",
 };
 
 bool look_talk_owns(int msg)
