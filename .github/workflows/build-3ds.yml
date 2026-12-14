@@ -9,6 +9,20 @@ permissions:
   contents: read
 
 jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Spanish converter syntax
+        run: node --check tools/ac-es.cjs
+      - name: Check dialogue layout and choices
+        run: make -C platform/3ds/common test MODULES='gc_msg look_talk ordinance_talk'
+      - name: Check clock, audio helpers, controls and saves
+        run: make -C platform/3ds/common test MODULES='gc_clock audio_pacer dsp_firmware pcm_level pcm_limiter pcm_stereo feed_rate wave_pool pad_map bottom_layout settings_file quick_save look ordinance'
+
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
