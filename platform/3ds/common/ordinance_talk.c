@@ -14,10 +14,9 @@
 #define KEY_CHAR          '$'
 #define SIGN_COLOUR       "{cffffaf}"
 #define SIGN_WIDTH        28
-#define NOON              12
 #define MIDNIGHT          24
 
-_Static_assert(ORDINANCE_FEE >= BELLS_GROUP && ORDINANCE_FEE < BELLS_GROUP * BELLS_GROUP, "the fee has one comma");
+_Static_assert(ORDINANCE_FEE >= BELLS_GROUP && ORDINANCE_FEE < BELLS_GROUP * BELLS_GROUP, "the fee has one thousands separator");
 
 /* The expressions Pelly's and Phyllis's own messages use. */
 #define EXPR_SMILE     "{e21}"
@@ -58,90 +57,96 @@ typedef struct {
 } Text;
 
 static const char* const k_intro[SPEAKERS] = {
-    EXPR_SMILE "Ordinances?{w10} Oh, yes!{p}" EXPR_PLAIN "Mayor Tortimer lets our\nresidents choose one town\n"
-               "ordinance, and I take care\nof the paperwork.{p}$status{p}" EXPR_ASK "Which one would you like?",
-    EXPR_BORED "Ordinances?{w8} Ugh.{w10}\n{(}More paperwork...{)}{p}" EXPR_ANNOYED "Tortimer lets you folks pick\n"
-               "one town ordinance, and I'm\nthe one stuck filing it.{p}$status{p}So?{w6} Which one?",
+    EXPR_SMILE "\277Ordenanzas?{w10} \241Claro!{p}" EXPR_PLAIN "El alcalde T\363rtimer os\ndeja elegir una ordenanza\n"
+               "para el pueblo. Yo me\nocupo del papeleo.{p}$status{p}" EXPR_ASK "\277Cu\341l te interesa?",
+    EXPR_BORED "\277Ordenanzas?{w8} Uf.{w10}\n{(}M\341s papeleo...{)}{p}" EXPR_ANNOYED "T\363rtimer os deja elegir\n"
+               "una ordenanza y a m\355 me\ntoca tramitarla.{p}$status{p}A ver,{w6} \277cu\341l quieres?",
 };
 
 static const char* const k_status_none[SPEAKERS] = {
-    "Right now, our town doesn't\nhave an ordinance.",
-    "Right now there's no\nordinance. Big surprise.",
+    "Ahora mismo no hay\nninguna ordenanza.",
+    "No hay ordenanzas.\nVaya sorpresa.",
 };
 
 static const char* const k_status_some[SPEAKERS] = {
-    "Right now, the\n$name Ordinance\nis in effect.",
-    "Right now we've got the\n$name Ordinance.\n{(}Thrilling.{)}",
+    "Est\341 en vigor la ordenanza\n$name.",
+    "Ahora tenemos la ordenanza\n$name.\n{(}Qu\351 emoci\363n.{)}",
 };
 
 static const char* const k_about[KINDS][SPEAKERS] = {
     {
-        EXPR_SMILE "The Early Bird Ordinance!{p}" EXPR_PLAIN "Everyone in town rises with\nthe sun, and the shops open\n"
-                   "early to match.{p}",
-        EXPR_BORED "Early Bird, huh?{p}" EXPR_ANNOYED "Everybody's up at the crack\nof dawn, and the shops open\n"
-                   "early.\n{(}Who even wants that?{)}{p}",
+        EXPR_SMILE "\241La ordenanza Madrugar!{p}" EXPR_PLAIN "Todo el pueblo se levanta\ncon el sol y las tiendas\n"
+                   "abren m\341s temprano.{p}",
+        EXPR_BORED "\277Madrugar, eh?{p}" EXPR_ANNOYED "Todos en pie al amanecer\ny las tiendas abren\n"
+                   "m\341s temprano.\n{(}\277A qui\351n le apetece?{)}{p}",
     },
     {
-        EXPR_SMILE "The Night Owl Ordinance!{p}" EXPR_PLAIN "Everyone in town stays up\nuntil the wee hours, and the\n"
-                   "shops stay open late, too.{p}",
-        EXPR_BORED "Night Owl, huh?{p}" EXPR_ANNOYED "Everybody's up half the\nnight, and the shops stay\n"
-                   "open late.\n{(}Lucky them.{)}{p}",
+        EXPR_SMILE "\241La ordenanza Trasnochar!{p}" EXPR_PLAIN "Los vecinos trasnochan\ny las tiendas cierran\n"
+                   "m\341s tarde.{p}",
+        EXPR_BORED "\277Trasnochar, eh?{p}" EXPR_ANNOYED "Todos de juerga hasta\nlas tantas y las tiendas\n"
+                   "abiertas hasta tarde.\n{(}Qu\351 suerte tienen.{)}{p}",
     },
     {
-        EXPR_SMILE "The Bell Boom Ordinance!{p}" EXPR_PLAIN "Tom Nook pays more for\nanything you sell...{w10} but\n"
-                   "his prices go up, too.{p}",
-        EXPR_BORED "Bell Boom, huh?{p}" EXPR_ANNOYED "Nook pays more for your\njunk, but everything in his\n"
-                   "shop costs more, too.\n{(}Same old Nook...{)}{p}",
+        EXPR_SMILE "\241La ordenanza M\341s bayas!{p}" EXPR_PLAIN "Tom Nook paga m\341s por\nlo que vendes...{w10} pero\n"
+                   "tambi\351n sube los precios.{p}",
+        EXPR_BORED "\277M\341s bayas, eh?{p}" EXPR_ANNOYED "Nook paga m\341s por tus\ntrastos, pero tambi\351n\n"
+                   "te cobra m\341s.\n{(}El de siempre...{)}{p}",
     },
     {
-        EXPR_SMILE "Ah, the Beautiful Town\nOrdinance!{p}" EXPR_PLAIN "No new weeds will sprout,\n"
-                   "and no cockroaches will\nsneak into anyone's home.{p}",
-        EXPR_BORED "Beautiful Town, huh?{p}" EXPR_ANNOYED "No new weeds, and no\ncockroaches in anybody's\n"
-                   "house.\n{(}Must be nice.{)}{p}",
+        EXPR_SMILE "\241Ah, Pueblo hermoso!{p}" EXPR_PLAIN "No crecer\341n hierbajos\n"
+                   "ni entrar\341n cucarachas\nen las casas.{p}",
+        EXPR_BORED "\277Pueblo hermoso?{p}" EXPR_ANNOYED "Se acabaron los hierbajos\ny las cucarachas\n"
+                   "en casa.\n{(}Qu\351 maravilla.{)}{p}",
     },
 };
 
 static const char* const k_confirm[SPEAKERS] = {
-    EXPR_ASK "The filing fee is $fee\nBells. Shall I file it?",
-    EXPR_PLAIN "Filing costs $fee Bells.\nNo discounts. Yes or no?",
+    EXPR_ASK "El tr\341mite cuesta $fee\nbayas. \277Lo hacemos?",
+    EXPR_PLAIN "Son $fee bayas.\nSin rebajas. \277S\355 o no?",
 };
 
 static const char* const k_filed[SPEAKERS] = {
-    EXPR_SMILE "Wonderful!{w8} That's $fee\nBells, then...{p}" EXPR_PLAIN "All done! The $name\n"
-               "Ordinance is now in effect.\nI hope everyone enjoys it!",
-    EXPR_BORED "Fine.{w8} $fee Bells.{w8} Hand\n'em over.{p}" EXPR_PLAIN "There. The $name\n"
-               "Ordinance is in effect.\n{(}Finally, somebody paid.{)}",
+    EXPR_SMILE "\241Estupendo!{w8} Son $fee\nbayas, entonces...{p}" EXPR_PLAIN "\241Listo! Ya est\341 en vigor\nla ordenanza $name.\n"
+               "\241Que la disfrut\351is!",
+    EXPR_BORED "Vale.{w8} $fee bayas.{w8}\nVenga, su\351ltalas.{p}" EXPR_PLAIN "Ya est\341 en vigor\n$name.\n"
+               "{(}Por fin alguien paga.{)}",
 };
 
 static const char* const k_short[SPEAKERS] = {
-    EXPR_SORRY "Oh, dear...{w8} You don't have\n$fee Bells with you.{p}" EXPR_PLAIN "Please come back when you\ndo!",
-    EXPR_ANNOYED "What? You don't even have\n$fee Bells on you?{p}{(}Unbelievable. Wasting my\n time...{)}",
+    EXPR_SORRY "Vaya...{w8} No llevas encima\nlas $fee bayas.{p}" EXPR_PLAIN "\241Vuelve cuando las tengas!",
+    EXPR_ANNOYED "\277Ni siquiera llevas\n$fee bayas encima?{p}{(}Y yo aqu\355 perdiendo\nel tiempo...{)}",
 };
 
 static const char* const k_already[SPEAKERS] = {
-    EXPR_SURPRISED "Oh!{w8} That ordinance is\nalready in effect, so\nthere's nothing to file!",
-    EXPR_ANNOYED "That one's already in\neffect.{w8} Pay attention!",
+    EXPR_SURPRISED "\241Ah!{w8} Esa ordenanza ya\nest\341 en vigor. \241No hay\nnada que tramitar!",
+    EXPR_ANNOYED "Esa ya est\341 en vigor.{w8}\n\241Presta atenci\363n!",
 };
 
 static const char* const k_repeal[SPEAKERS] = {
-    EXPR_PLAIN "You'd like to repeal the\n$name Ordinance?{p}" EXPR_ASK "That's free of charge.\n"
-               "Shall I repeal it?",
-    EXPR_BORED "Repeal it?{w8} Fine by me.{p}" EXPR_PLAIN "It's free, at least.\nSo? Yes or no?",
+    EXPR_PLAIN "\277Quieres derogar\n$name?{p}" EXPR_ASK "El tr\341mite es gratuito.\n"
+               "\277La derogamos?",
+    EXPR_BORED "\277Derogarla?{w8} Por m\355, bien.{p}" EXPR_PLAIN "Al menos es gratis.\n\277S\355 o no?",
 };
 
 static const char* const k_repealed[SPEAKERS] = {
-    EXPR_SMILE "All done! Our town no\nlonger has an ordinance.",
-    EXPR_BORED "There. No more ordinance.\n{(}Less paperwork for me!{)}",
+    EXPR_SMILE "\241Listo! El pueblo ya\nno tiene ordenanza.",
+    EXPR_BORED "Ya no hay ordenanza.\n{(}\241Menos papeleo!{)}",
 };
 
 static const char* const k_declined[SPEAKERS] = {
-    EXPR_PLAIN "Oh, all right. Let me know\nif you change your mind!",
-    EXPR_ANNOYED "Then why'd you bother me?!\n{(}Unbelievable...{)}",
+    EXPR_PLAIN "De acuerdo. \241Av\355same\nsi cambias de idea!",
+    EXPR_ANNOYED "\277Y para eso me molestas?\n{(}Incre\355ble...{)}",
 };
 
 static const char* const k_strings[ORDINANCE_TALK_STRING_END - ORDINANCE_TALK_STRING_ORDINANCES] = {
-    "Ordinances", "Early Bird", "Night Owl", "Bell Boom", "Beautiful Town", "Repeal it",
+    "Ordenanzas", "Madrugar", "Trasnochar", "M\341s bayas", "Pueblo hermoso", "Derogarla",
 };
+
+/* Use the translated choice labels for signs and conversations only. */
+static const char* display_name_es(Ordinance o)
+{
+    return o > ORDINANCE_NONE && o < ORDINANCE_COUNT ? k_strings[(int)o] : "";
+}
 
 bool ordinance_talk_owns(int msg)
 {
@@ -184,7 +189,7 @@ static Values values(const char* name, const char* status)
     Values v;
     v.name = name;
     v.status = status;
-    snprintf(v.fee, sizeof(v.fee), "%u,%03u", ORDINANCE_FEE / BELLS_GROUP, ORDINANCE_FEE % BELLS_GROUP);
+    snprintf(v.fee, sizeof(v.fee), "%u.%03u", ORDINANCE_FEE / BELLS_GROUP, ORDINANCE_FEE % BELLS_GROUP);
     return v;
 }
 
@@ -244,7 +249,7 @@ static Text intro_text(Text t, OrdinanceTalkSpeaker sp, Ordinance current)
 {
     char status[MARKUP_MAX];
     bool some = enactable(current);
-    Values named = values(ordinance_name(current), "");
+    Values named = values(display_name_es(current), "");
     Text s = text_add(text_start(status, sizeof(status)), some ? k_status_some[sp] : k_status_none[sp], &named);
     Values v = values("", status);
     return s.ok ? text_add(t, k_intro[sp], &v) : s;
@@ -252,7 +257,7 @@ static Text intro_text(Text t, OrdinanceTalkSpeaker sp, Ordinance current)
 
 static Text slot_text(Text t, Slot slot, OrdinanceTalkSpeaker sp, OrdinanceTalkState st)
 {
-    Values current = values(ordinance_name(st.current), "");
+    Values current = values(display_name_es(st.current), "");
     if (slot == SLOT_INTRO) {
         return intro_text(t, sp, st.current);
     }
@@ -260,7 +265,7 @@ static Text slot_text(Text t, Slot slot, OrdinanceTalkSpeaker sp, OrdinanceTalkS
         return text_add(text_add(t, k_about[slot - SLOT_ABOUT][sp], &current), k_confirm[sp], &current);
     }
     if (slot >= SLOT_FILED && slot < SLOT_SHORT) {
-        Values filed = values(ordinance_name((Ordinance)(slot - SLOT_FILED + 1)), "");
+        Values filed = values(display_name_es((Ordinance)(slot - SLOT_FILED + 1)), "");
         return text_add(t, k_filed[sp], &filed);
     }
     static const char* const* const k_rest[] = { k_short, k_already, k_repeal, k_repealed, k_declined };
@@ -351,13 +356,7 @@ OrdinanceTalkStep ordinance_talk_step(int msg)
 
 static void hour_text(int hour, char* out, size_t size)
 {
-    if (hour == MIDNIGHT) {
-        snprintf(out, size, "midnight");
-    } else if (hour == NOON) {
-        snprintf(out, size, "noon");
-    } else {
-        snprintf(out, size, "%d:00 %s", hour > NOON ? hour - NOON : hour, hour > NOON ? "p.m." : "a.m.");
-    }
+    snprintf(out, size, "%02d:00", hour % MIDNIGHT);
 }
 
 static Text sign_line(Text t, const char* line)
@@ -381,9 +380,9 @@ size_t ordinance_talk_sign(Ordinance o, int open_hour, int close_hour, uint8_t* 
     char markup[MARKUP_MAX];
     hour_text(open_hour, open, sizeof(open));
     hour_text(close_hour, close, sizeof(close));
-    snprintf(hours, sizeof(hours), "Open %s - %s", open, close);
-    snprintf(name, sizeof(name), "(%s Ordinance)", ordinance_name(o));
-    Text t = sign_line(text_start(markup, sizeof(markup)), "Closed for now");
+    snprintf(hours, sizeof(hours), "Abierto de %s a %s", open, close);
+    snprintf(name, sizeof(name), "(Ordenanza %s)", display_name_es(o));
+    Text t = sign_line(text_start(markup, sizeof(markup)), "Ahora estamos cerrados");
     t = sign_line(text_put(t, "\n", 1), hours);
     t = sign_line(text_put(t, "\n", 1), name);
     GcMsg m = gc_msg_last(gc_msg_text(gc_msg_start(out, size), markup));
