@@ -140,7 +140,8 @@ static void test_filing_needs_the_fee(void)
         OrdinanceTalkStep short_of_bells = ordinance_talk_step(next_of(msg, state(ORDINANCE_NONE, POOR), 0));
         CHECK(short_of_bells.effect == ORDINANCE_TALK_NOTHING && short_of_bells.back_to_menu);
         CHECK(markup_has(msg, state(ORDINANCE_NONE, RICH), "20.000"));
-        CHECK(markup_has(choices[0].next_msg, state(ORDINANCE_NONE, RICH), ordinance_name((Ordinance)o)));
+        const char* label = ordinance_talk_string(ORDINANCE_TALK_STRING_EARLY_BIRD + o - ORDINANCE_EARLY_BIRD);
+        CHECK(label != NULL && markup_has(choices[0].next_msg, state(ORDINANCE_NONE, RICH), label));
     }
 }
 
