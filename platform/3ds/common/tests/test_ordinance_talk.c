@@ -122,8 +122,8 @@ static void test_the_intro_offers_a_repeal_and_refuses_the_same_one(void)
     CHECK(choices[1].next_msg != about(ORDINANCE_TALK_PELLY, ORDINANCE_NIGHT_OWL));
     OrdinanceTalkStep already = ordinance_talk_step(choices[1].next_msg);
     CHECK(already.effect == ORDINANCE_TALK_NOTHING && already.back_to_menu);
-    CHECK(markup_has(intro(ORDINANCE_TALK_PELLY), st, "Night Owl"));
-    CHECK(!markup_has(intro(ORDINANCE_TALK_PELLY), state(ORDINANCE_NONE, RICH), "Night Owl"));
+    CHECK(markup_has(intro(ORDINANCE_TALK_PELLY), st, "Trasnochar"));
+    CHECK(!markup_has(intro(ORDINANCE_TALK_PELLY), state(ORDINANCE_NONE, RICH), "Trasnochar"));
 }
 
 static void test_filing_needs_the_fee(void)
@@ -139,7 +139,7 @@ static void test_filing_needs_the_fee(void)
         CHECK(declined.effect == ORDINANCE_TALK_NOTHING && declined.back_to_menu);
         OrdinanceTalkStep short_of_bells = ordinance_talk_step(next_of(msg, state(ORDINANCE_NONE, POOR), 0));
         CHECK(short_of_bells.effect == ORDINANCE_TALK_NOTHING && short_of_bells.back_to_menu);
-        CHECK(markup_has(msg, state(ORDINANCE_NONE, RICH), "20,000"));
+        CHECK(markup_has(msg, state(ORDINANCE_NONE, RICH), "20.000"));
         CHECK(markup_has(choices[0].next_msg, state(ORDINANCE_NONE, RICH), ordinance_name((Ordinance)o)));
     }
 }
@@ -190,7 +190,7 @@ static void test_only_the_end_of_a_talk_goes_back(void)
 
 static void test_choice_strings(void)
 {
-    const char* names[] = { "Ordinances", "Early Bird", "Night Owl", "Bell Boom", "Beautiful Town", "Repeal it" };
+    const char* names[] = { "Ordenanzas", "Madrugar", "Trasnochar", "M\341s bayas", "Pueblo hermoso", "Derogarla" };
     for (int id = ORDINANCE_TALK_STRING_ORDINANCES; id < ORDINANCE_TALK_STRING_END; id++) {
         const char* s = ordinance_talk_string(id);
         CHECK(s != NULL && strcmp(s, names[id - ORDINANCE_TALK_STRING_ORDINANCES]) == 0);
@@ -235,17 +235,17 @@ static void test_the_door_sign_shows_the_ordinances_hours(void)
 {
     uint8_t bytes[MSG_SIZE];
     size_t len = ordinance_talk_sign(ORDINANCE_EARLY_BIRD, 6, 22, bytes, sizeof(bytes));
-    CHECK(len > 0 && has(bytes, len, "6:00 a.m.") && has(bytes, len, "10:00 p.m.") && has(bytes, len, "Early Bird"));
+    CHECK(len > 0 && has(bytes, len, "06:00") && has(bytes, len, "22:00") && has(bytes, len, "Madrugar"));
     CHECK(len > 4 && bytes[0] == GC_MSG_CONTROL && bytes[1] == GC_MSG_COLOR);
     CHECK(len > 2 && bytes[len - 2] == GC_MSG_CONTROL && bytes[len - 1] == GC_MSG_LAST);
     CHECK(sign_fits(bytes, len));
     len = ordinance_talk_sign(ORDINANCE_NIGHT_OWL, 7, 24, bytes, sizeof(bytes));
-    CHECK(len > 0 && has(bytes, len, "7:00 a.m.") && has(bytes, len, "midnight") && has(bytes, len, "Night Owl"));
+    CHECK(len > 0 && has(bytes, len, "07:00") && has(bytes, len, "00:00") && has(bytes, len, "Trasnochar"));
     CHECK(sign_fits(bytes, len));
     len = ordinance_talk_sign(ORDINANCE_EARLY_BIRD, 12, 13, bytes, sizeof(bytes));
-    CHECK(len > 0 && has(bytes, len, "noon") && has(bytes, len, "1:00 p.m."));
+    CHECK(len > 0 && has(bytes, len, "12:00") && has(bytes, len, "13:00"));
     len = ordinance_talk_sign(ORDINANCE_NIGHT_OWL, 7, 4, bytes, sizeof(bytes));
-    CHECK(len > 0 && has(bytes, len, "7:00 a.m.") && has(bytes, len, "4:00 a.m."));
+    CHECK(len > 0 && has(bytes, len, "07:00") && has(bytes, len, "04:00"));
     CHECK(sign_fits(bytes, len));
 }
 
@@ -260,8 +260,8 @@ static void test_the_descriptions_give_no_numbers(void)
                 CHECK(!markup_has(about(speakers[i], (Ordinance)o), st, numbers[n]));
             }
         }
-        CHECK(markup_has(about(speakers[i], ORDINANCE_EARLY_BIRD), st, "shops open"));
-        CHECK(markup_has(about(speakers[i], ORDINANCE_NIGHT_OWL), st, "shops stay"));
+        CHECK(markup_has(about(speakers[i], ORDINANCE_EARLY_BIRD), st, "tiendas"));
+        CHECK(markup_has(about(speakers[i], ORDINANCE_NIGHT_OWL), st, "tiendas"));
     }
 }
 
