@@ -205,6 +205,23 @@ static bool plain(char c)
            (c != '\0' && strchr(PLAIN_CHARACTERS, c) != NULL);
 }
 
+/* The port's Spanish source strings use one Latin-1 byte per glyph via
+ * octal escapes. Translate only these letters and punctuation marks. */
+static GcMsg put_letter(GcMsg m, char c)
+{
+    switch ((uint8_t)c) {
+        case 0xA1: return put_byte(m, 0x00); /* inverted exclamation */
+        case 0xBF: return put_byte(m, 0x01); /* inverted question */
+        case 0xE1: return put_byte(m, 0x23);
+        case 0xE9: return put_byte(m, 0x7C);
+        case 0xED: return put_byte(m, 0x82);
+        case 0xF1: return put_byte(m, 0x87);
+        case 0xF3: return put_byte(m, 0x89);
+        case 0xFA: return put_byte(m, 0x8F);
+        default: return plain(c) ? put_byte(m, (uint8_t)c) : failed(m);
+    }
+}
+
 static Writer write_character(Writer w, char c)
 {
     Writer out = w;
@@ -212,7 +229,7 @@ static Writer write_character(Writer w, char c)
         out.m = put_byte(w.m, GC_MSG_NEW_LINE);
         out.m = w.aside ? put_grey(out.m) : out.m;
     } else {
-        out.m = plain(c) ? put_byte(w.m, (uint8_t)c) : failed(w.m);
+        out.m = put_letter(w.m, c);
     }
     return out;
 }
