@@ -517,81 +517,69 @@ static mMP_LabelWord_c mMP_label_word_player = { -92.0f, -21.5f, NULL, 0 };
 
 static mMP_Label_c mMP_label_player = { -98.0f, -26.5f, kan_win_playerT_model, { &mMP_label_word_player, NULL } };
 
-static u8 mMP_label_str_shop[4] = { CHAR_S, CHAR_h, CHAR_o, CHAR_p };
+static u8 mMP_label_str_shop[] = { CHAR_T, CHAR_i, CHAR_e, CHAR_n, CHAR_d, CHAR_a };
 
-static mMP_LabelWord_c mMP_label_word_shop = { -83.0f, -25.0f, mMP_label_str_shop, 4 };
+static mMP_LabelWord_c mMP_label_word_shop = { -83.0f, -25.0f, mMP_label_str_shop, sizeof(mMP_label_str_shop) };
 
 static mMP_Label_c mMP_label_shop = { -93.0f, -30.0f, kan_win_omiseT_model, { &mMP_label_word_shop, NULL } };
 
-static u8 mMP_label_str_police[6] = { CHAR_P, CHAR_o, CHAR_l, CHAR_i, CHAR_c, CHAR_e };
+static u8 mMP_label_str_police[] = { CHAR_C, CHAR_o, CHAR_m, CHAR_i, CHAR_s, CHAR_a, CHAR_r, 0x82, CHAR_a };
 
-static mMP_LabelWord_c mMP_label_word_police = { -83.0f, -19.0f, mMP_label_str_police, 6 };
-
-static u8 mMP_label_str_police2[7] = { CHAR_S, CHAR_t, CHAR_a, CHAR_t, CHAR_i, CHAR_o, CHAR_n };
-
-static mMP_LabelWord_c mMP_label_word_police2 = { -83.0f, -31.0f, mMP_label_str_police2, 7 };
+static mMP_LabelWord_c mMP_label_word_police = { -83.0f, -25.0f, mMP_label_str_police, sizeof(mMP_label_str_police) };
 
 static mMP_Label_c mMP_label_police = {
-    -93.0f, -30.0f, kan_win_koubanT_model, { &mMP_label_word_police, &mMP_label_word_police2 }
+    -93.0f, -30.0f, kan_win_koubanT_model, { &mMP_label_word_police, NULL }
 };
 
-static u8 mMP_label_str_post[4] = { CHAR_P, CHAR_o, CHAR_s, CHAR_t };
+static u8 mMP_label_str_post[] = { CHAR_C, CHAR_o, CHAR_r, CHAR_r, CHAR_e, CHAR_o, CHAR_s };
 
-static mMP_LabelWord_c mMP_label_word_post = { -83.0f, -19.0f, mMP_label_str_post, 4 };
-
-static u8 mMP_label_str_post2[6] = { CHAR_O, CHAR_f, CHAR_f, CHAR_i, CHAR_c, CHAR_e };
-
-static mMP_LabelWord_c mMP_label_word_post2 = { -83.0f, -31.0f, mMP_label_str_post2, 6 };
+static mMP_LabelWord_c mMP_label_word_post = { -83.0f, -25.0f, mMP_label_str_post, sizeof(mMP_label_str_post) };
 
 static mMP_Label_c mMP_label_post = {
-    -93.0f, -30.0f, kan_win_yuuT_model, { &mMP_label_word_post, &mMP_label_word_post2 }
+    -93.0f, -30.0f, kan_win_yuuT_model, { &mMP_label_word_post, NULL }
 };
 
-static u8 mMP_label_str_shrine[7] = { CHAR_W, CHAR_i, CHAR_s, CHAR_h, CHAR_i, CHAR_n, CHAR_g };
+static u8 mMP_label_str_shrine[] = { CHAR_P, CHAR_o, CHAR_z, CHAR_o, 0x20, CHAR_d, CHAR_e };
 
-static mMP_LabelWord_c mMP_label_word_shrine = { -83.0f, -19.0f, mMP_label_str_shrine, 7 };
+static mMP_LabelWord_c mMP_label_word_shrine = { -83.0f, -19.0f, mMP_label_str_shrine, sizeof(mMP_label_str_shrine) };
 
-static u8 mMP_label_str_shrine2[4] = { CHAR_W, CHAR_e, CHAR_l, CHAR_l };
+static u8 mMP_label_str_shrine2[] = { CHAR_d, CHAR_e, CHAR_s, CHAR_e, CHAR_o, CHAR_s };
 
-static mMP_LabelWord_c mMP_label_word_shrine2 = { -83.0f, -31.0f, mMP_label_str_shrine2, 4 };
+static mMP_LabelWord_c mMP_label_word_shrine2 = { -83.0f, -31.0f, mMP_label_str_shrine2, sizeof(mMP_label_str_shrine2) };
 
 static mMP_Label_c mMP_label_shrine = {
     -93.0f, -30.0f, kan_win_yashiroT_model, { &mMP_label_word_shrine, &mMP_label_word_shrine2 }
 };
 
-static u8 mMP_label_str_station[5] = { CHAR_T, CHAR_r, CHAR_a, CHAR_i, CHAR_n };
+static u8 mMP_label_str_station[] = { CHAR_E, CHAR_s, CHAR_t, CHAR_a, CHAR_c, CHAR_i, 0x89, CHAR_n };
 
-static mMP_LabelWord_c mMP_label_word_station = { -83.0f, -19.0f, mMP_label_str_station, 5 };
-
-static u8 mMP_label_str_station2[7] = { CHAR_S, CHAR_t, CHAR_a, CHAR_t, CHAR_i, CHAR_o, CHAR_n };
-
-static mMP_LabelWord_c mMP_label_word_station2 = { -83.0f, -31.0f, mMP_label_str_station2, 7 };
+static mMP_LabelWord_c mMP_label_word_station = { -83.0f, -25.0f, mMP_label_str_station, sizeof(mMP_label_str_station) };
 
 static mMP_Label_c mMP_label_station = {
-    -93.0f, -31.0f, kan_win_ekiT_model, { &mMP_label_word_station, &mMP_label_word_station2 }
+    -93.0f, -31.0f, kan_win_ekiT_model, { &mMP_label_word_station, NULL }
 };
 
-static u8 mMP_label_str_junk[4] = { CHAR_D, CHAR_u, CHAR_m, CHAR_p };
+static u8 mMP_label_str_junk[] = { CHAR_V, CHAR_e, CHAR_r, CHAR_t, CHAR_e, CHAR_d, CHAR_e, CHAR_r, CHAR_o };
 
-static mMP_LabelWord_c mMP_label_word_junk = { -83.0f, -25.0f, mMP_label_str_junk, 4 };
+static mMP_LabelWord_c mMP_label_word_junk = { -83.0f, -25.0f, mMP_label_str_junk, sizeof(mMP_label_str_junk) };
 
 static mMP_Label_c mMP_label_junk = { -93.0f, -30.0f, kan_win_gomiT_model, { &mMP_label_word_junk, NULL } };
 
-static u8 mMP_label_str_museum[6] = { CHAR_M, CHAR_u, CHAR_s, CHAR_e, CHAR_u, CHAR_m };
+static u8 mMP_label_str_museum[] = { CHAR_M, CHAR_u, CHAR_s, CHAR_e, CHAR_o };
 
-static mMP_LabelWord_c mMP_label_word_museum = { -83.0f, -25.0f, mMP_label_str_museum, 6 };
+static mMP_LabelWord_c mMP_label_word_museum = { -83.0f, -25.0f, mMP_label_str_museum, sizeof(mMP_label_str_museum) };
 
 static mMP_Label_c mMP_label_museum = { -93.0f, -30.0f, kan_win_mu_model, { &mMP_label_word_museum, NULL } };
 
-static u8 mMP_label_str_needle[6] = { CHAR_T, CHAR_a, CHAR_i, CHAR_l, CHAR_o, CHAR_r };
+static u8 mMP_label_str_needle[] = { CHAR_S, CHAR_a, CHAR_s, CHAR_t, CHAR_r, CHAR_e, CHAR_r, 0x82, CHAR_a };
 
-static mMP_LabelWord_c mMP_label_word_needle = { -83.0f, -25.0f, mMP_label_str_needle, 6 };
+static mMP_LabelWord_c mMP_label_word_needle = { -83.0f, -25.0f, mMP_label_str_needle, sizeof(mMP_label_str_needle) };
 
 static mMP_Label_c mMP_label_needle = { -93.0f, -30.0f, kan_win_ta_model, { &mMP_label_word_needle, NULL } };
 
-static u8 mMP_label_str_port[4] = { CHAR_D, CHAR_o, CHAR_c, CHAR_k };
+static u8 mMP_label_str_port[] = { CHAR_M, CHAR_u, CHAR_e, CHAR_l, CHAR_l, CHAR_e };
 
-static mMP_LabelWord_c mMP_label_word_port = { -83.0f, -25.0f, mMP_label_str_port, 4 };
+static mMP_LabelWord_c mMP_label_word_port = { -83.0f, -25.0f, mMP_label_str_port, sizeof(mMP_label_str_port) };
 
 static mMP_Label_c mMP_label_port = { -93.0f, -30.0f, kan_win_funeT_model, { &mMP_label_word_port, NULL } };
 
@@ -696,7 +684,7 @@ static mActor_name_t mMP_GetFgBlockName(mMP_Ovl_c* map_ovl, int block_x, int blo
 }
 
 static void mMP_set_house_data(mMP_Ovl_c* map_ovl, mSM_MenuInfo_c* menu) {
-    static u8 akiya_str[PLAYER_NAME_LEN] = "free    ";
+    static u8 akiya_str[PLAYER_NAME_LEN] = "Libre   ";
 
     mMP_ResidentInfo_c* resident_p;
     mMP_LabelInfo_c* block_label;
