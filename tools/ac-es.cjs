@@ -499,7 +499,17 @@ function catalog(map,szs,section){
     tables.set(key,b.subarray(start+pos,start+pos+len));
   }
   assert.equal(tables.size,18);
-  return {tables,b};
+  // Match named, fixed-size graphics across all three builds before transplanting.
+  const graphics=new Map(),seen=new Set();
+  for(const [,off,size,key] of map.matchAll(/^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+32\s+(\S+)\s+dataobject\.obj/gm)){
+    if(!/^(?:obj_[sw]_(?:notice|sightmap|melody)|elc_win_light|kan_win_(?:map|acre)|inv_mwin_(?:items|bells|letters)|inv_(?:mushi|sakana)_moji|tim_win_[a-z]+|clk_win_[a-z]+|cal_win_[a-z]+|dia_win_[a-z]+|fri_win_[a-z]+|tyo_win_[a-z]+|pas_win_[a-z]+|kei_win_[a-z]+|pos_win_post|fkm_win_house|mny_win_money|dir_win_diary|clg_win_(?:top|bottom))_tex(?:_rgb_(?:i4|ia8))?$/.test(key))continue;
+    const pos=parseInt(off,16),len=parseInt(size,16);
+    if(seen.has(key)){graphics.delete(key);continue;}
+    seen.add(key);
+    assert(pos+len<=b.readUInt32BE(j+4),key);
+    graphics.set(key,b.subarray(start+pos,start+pos+len));
+  }
+  return {tables,b,graphics};
 }
 
 // Yaz0 minimum estimated bit cost per suffix. Distances are 1..4096.
@@ -704,7 +714,17 @@ try {
       }
     }
   }
+  const updated=[];
+  for(const [key,d] of us.graphics){
+    const eng=en.items.graphics.get(key),sp=es.items.graphics.get(key);
+    if(!eng||!sp||!d.equals(eng)||d.length!==sp.length||d.equals(sp)||!sp.some(Boolean))continue;
+    sp.copy(d);
+    updated.push(key);
+  }
+  for(const key of ['obj_s_notice_tex','obj_w_notice_tex','obj_s_sightmap_tex','obj_w_sightmap_tex','obj_s_melody_tex','obj_w_melody_tex','elc_win_light_tex','kan_win_map_tex','kan_win_acre_tex','inv_mwin_items_tex','inv_mwin_letters_tex','inv_mwin_bells_tex','tim_win_mon_tex_rgb_i4'])assert(updated.includes(key),key);
+  console.log('Graphics:',updated.length);
   const compressed=pack(us.b);
+  console.log('Yaz0 bytes:',compressed.length,rel.length);
   assert(compressed.length<=rel.length);
   rel.fill(0);compressed.copy(rel);
   delete files['foresta.map'];
@@ -724,3 +744,6 @@ try {
     console.log('Verified:',dest);
   }
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+
+
+
