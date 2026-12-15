@@ -108,7 +108,7 @@ const rows=`
 7094764|any more items there!|más objetos ahí.
 7094788|any more items out!|más objetos fuera.
 7094808|You can't put|No se ponen
-7094824|an exercise card!|una tarjeta.
+7094824|an exercise card!|la ficha de EF.
 7094844|so you can't use a pattern!|no puedes usar un diseño.
 7094872|Your item screen is full,|No te queda sitio,
 7094900|so you can't write a new one!|no puedes escribir otra.
@@ -131,6 +131,14 @@ for(const row of rows.trim().split(/\r?\n/)){
 }
 const categories=['Muebles','Paredes','Alfombras','Ropa','Objetos','Papel','Giroides','Fósiles','Música'];
 'Furniture Wallpaper Carpet    Clothing  Items     StationeryGyroids   Fossils   Music     '.match(/.{10}/g).forEach((s,i)=>put(7089080+i*10,s,categories[i]));
+const sets='exótica|corazón|clásica|rústica|cabaña|azul|moderna|regia|verde|troncos|calabaza|navideña|infantil|jardín|jardín de rocas|japonesa|obras|espacio|baños|escuela|ajedrez|bonsáis|escritura|jarrones|expendedoras|Nintendo|daruma|cactus|osos|figuras|tótems|guitarras|percusión|cuerda|oficina|triceratops|tiranosaurio|brontosaurio|estegosaurio|pteranodón|plesiosaurio|mamut|robot|manzana|cítricos|melón|pera|suerte|pino|rana|iris|tulipán|narciso|otros|muñeco de nieve|oeste|patio|cosecha|boxeo|Mario'.split('|');
+assert.equal(sets.length,60);
+sets.forEach((s,j)=>{
+ const pos=7067196+j*16;
+ const en=b.toString('latin1',pos,pos+16);
+ assert(/^[a-zA-Z]+ +$/.test(en));
+ put(pos,en,s);
+});
 for(let i=0;i<b.length;i++)if(b[i]!==original[i])assert(allowed.has(i));
 fs.writeFileSync(dest,b,{flag:'wx'});
 assert(fs.readFileSync(dest).equals(b));

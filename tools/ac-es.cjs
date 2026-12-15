@@ -500,8 +500,15 @@ function catalog(map,szs,section){
   }
   assert.equal(tables.size,18);
   // Match named, fixed-size graphics across all three builds before transplanting.
-  const graphics=new Map(),seen=new Set();
+  const graphics=new Map(),seen=new Set(),variants=new Map();
   for(const [,off,size,key] of map.matchAll(/^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+(?:32|4)\s+(\S+)\s+dataobject\.obj/gm)){
+    if(/^(?:fri_win_(?:bell|cash)_tex|kei_win_quit_tex|lat_letter(?:26_test[12]|63_cloth[678])_tex|rom_conveni_ent|rom_shop3_ent|rom_shop4_1_base_tex|rom_shop4_[12]_(?:us_)?sign0[123]?_tex)$/.test(key)){
+      const pos=parseInt(off,16),len=parseInt(size,16);
+      assert(pos+len<=b.readUInt32BE(j+4));
+      if(!variants.has(key))variants.set(key,[]);
+      variants.get(key).push(b.subarray(start+pos,start+pos+len));
+      continue;
+    }
     if(!/^(?:obj_shop_soldout|kai_sousa_(?:icons|letters|punct|ok|backspace|cursor|space|caps|small|inkmoji)|onp_win_(?:[qa-g]|play|erase|ok)|ef_kore|cam_win_camera|obj_[sw]_(?:notice|sightmap|melody)|elc_win_light|kan_win_(?:map|acre)|inv_mwin_(?:items|bells|letters)|inv_(?:mushi|sakana)_moji|tim_win_[a-z]+|clk_win_[a-z]+|cal_win_[a-z]+|dia_win_[a-z]+|fri_win_[a-z]+|tyo_win_[a-z]+|pas_win_[a-z]+|kei_win_[a-z]+|pos_win_post|fkm_win_house|mny_win_money|dir_win_diary|clg_win_(?:top|bottom))_tex(?:_rgb_(?:i4|ia8))?$/.test(key) && !/^(?:obj_[sw]_post_side1_tex_txt|log_win_logo(?:[34]_tex)?)$/.test(key))continue;
     const pos=parseInt(off,16),len=parseInt(size,16);
     if(seen.has(key)){graphics.delete(key);continue;}
@@ -509,7 +516,7 @@ function catalog(map,szs,section){
     assert(pos+len<=b.readUInt32BE(j+4),key);
     graphics.set(key,b.subarray(start+pos,start+pos+len));
   }
-  return {tables,b,graphics};
+  return {tables,b,graphics,variants};
 }
 
 // Yaz0 minimum estimated bit cost per suffix. Distances are 1..4096.
@@ -561,6 +568,412 @@ function pack(b) {
 }
 
 // Read back every byte, including the areas that must match the donor.
+// Cartas exclusivas de la edición americana. Adaptaciones breves por ID.
+// * = texto libre dividido en dos partes. % = objeto. @ = nombre.
+const lettersES={};
+function group(id,block){
+ for(const line of block.trim().split(/\r?\n/)){
+  assert(!lettersES[id]);lettersES[id++]=line;
+ }
+}
+group(690,`
+¿Qué tal, @? Espero que bien. Yo estoy un poco *... ¡Bah! ¡Cuídate!
+¡Hola, @! Me va de cine. Si tuviera que resumir mi humor, diría que estoy *.
+¿Cómo vas, @? Yo, más feliz que *. ¡Hasta pronto!
+¿Qué tal todo? Me ha dado por *. ¡A ver si te animas tú también!
+¿Sabes por qué me llaman así? Pista: tiene que ver con *.
+En mi foto de promoción salgo muy *. En persona gano, ¿eh?
+Quiero ser todo un ejemplo de *. ¡Ya verás qué fama voy a tener!
+¡Hola, @! Estoy de maravilla. El secreto es *.
+¿Qué se sentirá al recibir *? Llevo días dándole vueltas.
+¿Cómo estás, @? Yo intento ser un poco más *. ¡Cuesta lo suyo!
+Ojalá tuviera tu energía. Me gusta tu estilo, tan *.
+¿Qué hay, @? Dormir me sienta de maravilla. ¡Me deja como *!
+¿Mi especialidad? Sin duda, *. Pero que quede entre tú y yo.
+@, no paro de hacer dulces. ¡El domingo hasta preparé *!
+Hola, @. Estos días en mi casa solo se habla de *.
+Me encantan las hormigas. Son tan... ¿cómo diría yo? Tan *.
+¡No te apoltrones! Un poco de * y a quemar energías.
+¿Qué tal, @? No me gusta competir. Prefiero ir un poco más *.
+¿Entrenas mucho? Ahora me ha dado por *. ¡Menuda paliza!
+¿Sabes qué he aprendido? Para disfrutar de * hay que relajarse.
+@, soñé que ganaba el mundial de *. ¡Y tú eras del jurado!
+@, voy a dar una fiesta de *. A ver si consigo preparar *.
+@, cuando lo tengas claro, olvida lo que digan. ¡Tú, a lo tuyo con *!
+¿Hay algo más mono que un tutú? Sí, ¡un tutú con *!
+Hola, @. Hoy tengo unas ganas locas de gritar: ¡*!
+Si te metes en líos, prueba con *. Igual hasta te echo una mano.
+No sé por qué me gusta tanto *. ¡Que llegue ya el fin de semana!
+Oye, @, ¿qué tal un poco de ejercicio? Prueba con %.
+¿Mi mejor cualidad? Ni siquiera de noche me asusta *.
+Escribir cartas me da pereza. Mejor te mando esto: %. ¡Disfrútalo!
+Hay que hacer las cosas bien. Anoche no dormí por acabar *.
+@, no soporto el desorden. ¡Ni con * doy mi brazo a torcer!
+El otro día vino * a casa. Fue una visita de lo más agradable.
+@, todos hablan de mi casa. Estoy pensando en conseguir *.
+¿Qué opinas, @? Creo que * quedaría genial en casa.
+¡Hola, @! No es que me importe, pero se comenta algo de *.
+¡No te rindas, @! Y si hace falta, tómate un poco de *.
+De vez en cuando, nada como * para recuperar la energía.
+Soñé que comía * sin parar. ¡Tenía un hambre de caballo!
+Un consejo: si solo piensas en *, acabarás como una cabra.
+¿Qué tal? Todo el mundo habla de *. Voy a ver de qué va.
+¡Estoy en plena forma! Prueba con * y ya me contarás.
+Me apetece comer *... ¡con doble ración de postre!
+@, ¿vas mucho al cine? Yo solo veo * en la tele de casa.
+Soñé que ganaba el campeonato de *. ¡Qué pena despertarme!
+@, aunque no lo parezca, sé mucho de *. ¿A que ya me ves con otros ojos?
+@, ¿qué pelis te gustan? A mí me chiflan las de *.
+@, ya sé que no soy una eminencia, pero voy a leer * de cabo a rabo.
+Cuando me enfado, respiro y pienso en *. Funciona de maravilla.
+Hola, @. Dime qué opinas de *. ¡Me muero de curiosidad!
+Mis colegas ya me llaman *. ¡Y todo por entrenar contigo!
+Adoro los peluches. Daría lo que fuera por uno de *.
+Llevo días pensando en *. Tenía que contárselo a alguien.
+Dime, @, ¿a ti también te pasa? A veces todo parece tan *...
+¿Todo bien? Hay que ponerse al día con *. ¡Nos vemos pronto!
+Estos días no puedo dejar de pensar en *. Es superior a mí.
+Me gusta la gente de fiar. Para mí, eso vale más que *.
+Me ha dado por *. ¿Tú también le has cogido el gusto?
+Tengo la casa rodeada de plantas. Cuando vengas te enseñaré *.
+Por mal que vaya todo, siempre me quedará *. ¡Eso digo yo!
+Encontré esto y en casa solo cogería polvo. Para ti: %.
+Oye, ¿no buscabas algo así? No me acuerdo bien. ¡Ahí va! %
+¡Voy a montar una biblioteca en casa! Empezaré por *.
+Ojalá me dijeran que ya soy todo un ejemplo de *. Te regalo esto: %.
+Odio tener que esperar. Cuando todo va lento, me dedico a *.
+¿Qué cosas te gustan? A mí a veces me da por * sin saber por qué.
+Me encantan los melocotones. Son tan *... ¡hasta que te cae uno encima!
+¿Verdad que con un poco de maquillaje parezco más *?
+@, quiero ser la imagen de *. ¿A que tengo madera?
+¿Se te daba bien el deporte? Hace años yo practicaba *.
+¿Sigues en forma? Yo últimamente entreno a base de *.
+Mi película favorita es «*». ¡Siempre acabo llorando!
+¿Qué se cuenta por ahí? Si me preguntas, diría que estoy *.
+¡Qué día tan estupendo! Me lo estoy pasando de miedo con *.
+¿Por qué salías en mi sueño con ropa de *? ¡Te quedaba genial!
+Mi chico es tan *... ¿Te he contado ya lo que me gusta?
+Cuando me dicen que parezco *, me alegro un montón. ¿Y tú?
+Encontré * el otro día. No creo que se pueda comer. Qué pena.
+Toda mi ropa es de lo más *. ¿Cómo lo ves?
+Dime la verdad, ¿hay algo que te preocupe más que *?
+¿A que últimamente estoy muy *? Quiero regalarte esto: %.
+@, las apariencias engañan. ¡No hay vistas como las de *!
+Llevo días practicando *. ¡A ver si pronto puedo enseñártelo!
+Se me da bien cantar baladas de *. Un día te dedicaré una.
+¿Has visto mi silla rana? Al sentarse suena como *.
+Anoche comí setas silvestres. Me sentaron fatal. Estoy como *.
+Todo el mundo dice que soy muy *. Yo no lo tengo tan claro.
+Jamás bajo la guardia. Ni cuando duermo. Sobre todo si hay *.
+No sé qué escribir. En fin... ¿qué tal va lo de *? ¡Adiós!
+Estos días dicen que me parezco a *. ¿Tú qué crees?
+Que no te parezca raro. Solo intento darle a mi casa un toque de *.
+¿Te gusta el fútbol? ¡A mí sí! Sobre todo cuando hay *.
+¿Dónde estará mi príncipe? Mientras lo pienso, me entretengo con *.
+@, dicen que soy muy *. Es un cumplido, ¿verdad?
+¡Viva el rock! Cuando me preguntan por *, subo el volumen.
+Estos días aparece esto por todas partes: %. ¿Será cosa del destino?
+¿Estudias mucho? No descuides los libros, pero deja un rato para *.
+¡Arriba, que hay que moverse! Sigue el ritmo de * y baila.
+¡Qué gracia! El mismo chiste sobre * por vigésima mil vez.
+Esto no se acaba. Creía que lo de * me iba a durar toda la vida.
+Me encanta hacer ejercicio. ¡Lo doy todo con *!
+Me gusta mi nombre, aunque llamarme * tampoco habría estado mal.
+¡Qué rico está todo lo que lleva *! Podría comerlo a diario.
+Solo quería decirte que hoy estoy más * de lo habitual.
+¿Qué tal? Yo bien. Un consejo: no te pases con *. ¡Hasta luego!
+Pienses lo que pienses, a * no me gana nadie. ¿Te atreves?
+@, me confunden con otra persona. Yo creo que soy más bien *.
+@, he estado pensando y todo esto me parece muy *. ¿Y a ti?
+Hola. ¿Cómo va la vida? Aquí sigo con lo de *. ¡Hasta otra!
+Dicen que mi cuarto parece de *. ¡Está lleno de sueños!
+Estos días solo pienso en *. ¿Nos echamos un uno contra uno?
+¡Todo bien por aquí! Paso el rato haciendo un poco de *.
+Una pregunta. ¿Has probado alguna vez *? ¡Tenía que preguntártelo!
+¿A que es divertido lo de *? ¡Ahora está de moda!
+¿Cuál es tu secreto para que una habitación no parezca demasiado *?
+Dime, ¿lees mucho? En cuanto empiezas con *, no puedes parar.
+¿Qué tal todo? Yo sigo como siempre, muy *.
+@, ¿alguna vez has probado *? ¡Yo le he cogido el gusto!
+¡No te burles! Para mí eso es como *. ¡Va en serio!
+¿Qué tal? Anoche soñé con *. ¡Espero verte pronto!
+¿Lees mucho? Yo poco. Con * ya tengo bastante.
+@, ¡tengo noticias! He empezado con *. Ojalá podamos hacerlo juntos.
+Los domingos son para descansar. Seguro que te viene bien esto: %.
+Dicen que soy muy *. Será porque siempre estoy entrenando.
+Hacer ejercicio está bien, pero de vez en cuando toca *.
+¿Todo bien? ¿Yo? ¡Me siento increíblemente *!
+Estoy tan metido en lo de * que se me va el día. ¿Te apuntas?
+No soy pobre. Solo intento llevar una vida un poco más *.
+Me lo he pensado bien y he llegado a una conclusión: *.
+¿Qué música escuchas? Ahora mismo tengo puesto un disco de *.
+Dicen que no hay que juzgar por las apariencias. ¿Lo dirán por *?
+Hasta tú tendrás un mal día de vez en cuando. Prueba con *.
+A veces me entra un antojo de *. ¡Y no hay quien me lo quite!
+¿Dónde andas? Yo ayer intenté preparar *. ¡Menudo desastre!
+¡No, ni se te ocurra! Mejor prueba con *.
+¿Has visto mi casa? No encontré nada a juego con *.
+¡Ya verás! Dentro de poco voy a ser todo un as de *.
+@, me aburro un poco. ¿Te apetece hacer algo de * conmigo?
+Un consejo: no te eches la culpa de todo. Piensa más en *.
+Aunque no lo parezca, me interesa mucho *. ¡Hasta se lo conté al cartero!
+¿Qué hay de nuevo? Estoy a tope con *. ¡Pruébalo tú también!
+Estoy en plena forma gracias a mis sesiones de *.
+Soy una chica, ¡que no se te olvide! También escucho música de *.
+Hasta que podamos hacer lo de *, guárdame esto: %.
+Llevo días sin poder pensar en otra cosa que en *. ¿Y tú?
+Tengo un problema. Intento ser más *, pero no hay manera.
+Tengo los ojos rojos de tanto disfrutar de *. ¡Sí que duermo!
+¿Qué tal te va? Estos días paso mucho tiempo con *.
+Todos dicen que soy muy *. ¿Tú también lo crees?
+¡Estoy de maravilla! Me ha dado por *. Te lo recomiendo.
+¿Parecí distante al principio? En el fondo soy más bien *.
+¡Te reto a una partida de *! Mientras tanto, toma esto: %. No preguntes.
+Algún día quiero ser *. ¡Tengo grandes planes!
+Mmm... Me apetece comer algo de *. ¿Te vienes?
+Pasé por tu casa el otro día por lo de *. Te dejo esto: %.
+¿Creías que tu boleto no tenía premio? ¡Qué sensación tan *!
+No me interesa nada que sea complicado. Mejor escuchemos *.
+¿Qué tal? Así es la vida. ¡A veces es tan *!
+¿Te gustan las tradiciones? A mí me hacen sentir muy *.
+Lo diré sin rodeos, @. ¡Yo no pienso hacer eso de *!
+El mundo es complicado. Hasta hablar con educación parece *.
+¡Adivina! El otro día fui a *. La próxima vez vienes conmigo.
+¿Qué hay? ¡Eres todo un ejemplo de *! Eso es todo por hoy.
+¿Cómo te va? Deberías probar *. No es tanta molestia.
+Dicen que no se sabe qué pienso. ¡Con la cara de * que pongo!
+No necesito mucho para sentirme bien. Estos días me basta con *.
+¿Sabes qué me gusta de ti? Tu manera de hacer lo de *. ¡Hasta pronto!
+Necesito que me aclares algo sobre *. Me ronda por la cabeza.
+¡Ja, ja! ¿Qué tal? Solo espero que podamos volver a *.
+Estos días solo pienso en *. ¡Ya casi soy profesional de *!
+Todo el mundo me pregunta por mi nombre. ¿No te parece muy *?
+@, ¡hay que motivarse! Todos los días un poquito de *.
+¿Por qué me contendré tanto? Con lo que me gustaría ver *...
+Me encanta la ropa. ¡Quiero el armario lleno de prendas de *!
+@, esto te va a quedar de cine: %. A mí ya no me sirve. ¡Para ti!
+¡Cuánto tiempo! Las horas vuelan cuando me pongo a leer *.
+@, ¿cómo va todo? ¡Hoy me siento de lo más *!
+Si te dijera que en esto de * soy imparable, ¿te reirías?
+Para mí, y seguro que para ti también, la vida sin * no sería igual.
+Me falta emoción. De vez en cuando me vendría bien un poco de *.
+¡Hola, @! ¿Cómo estás? Yo paso los días con *. ¡Hasta pronto!
+¿A que no tengo los dientes tan grandes? ¡Hasta * los tiene!
+¿Qué hay, @? Llevo días entrenando para *. ¿Qué te parece?
+¡Que sí sé cocinar! ¿Mi especialidad? Pues... *.
+¿A que mi nombre suena genial? Aunque * también tiene su encanto.
+A veces voy de lobo solitario. Cuando me siento a solas, pienso en *.
+¿Te preocupa algo? A mí me va bien, pero me inquieta lo de *.
+¡Qué difícil es mandar! Hay que tomar tantas decisiones sobre *...
+@, el otro día comí * y no me sentó nada bien. ¡Ten cuidado!
+@, ¿se te da bien algún deporte? Quizá puedas enseñarme *.
+Pensar que puedes con todo sin ayuda es un poco *. Cuenta conmigo.
+¿Qué tal el estómago, @? ¡A mí me apetece un buen plato de *!
+Menos mal que hay de todo en el mundo. Hasta hay quien adora *.
+¿Qué tal, @? He decidido averiguar si de verdad existe *.
+¿Qué pasa, @? Ando con mucho lío por lo de *.
+Estos días dedico todo mi tiempo a *. ¡Se me pasan los días volando!
+¿Te va bien la vida, @? A mí ahora me encanta *.
+@, ¿qué te gustaría tener? Yo tengo barba, pero me gustaría *.
+He decidido cuidar mi dieta. Pero ¿qué es * sin azúcar?
+No muerdo. Si quieres hablar de *, aquí me tienes.
+¿Sabes? Creo que mi nombre tiene un aire de *.
+¡Hola, @! Necesito saber si tú también escuchas tanta música de *.
+¡Adivina! Ya me he decidido a probar *. Bueno, casi...
+La vida elegante exige esfuerzo. Para cuidar mi piel uso *.
+¿Qué tal? Siempre tengo hambre. ¡Me comería tres raciones de *!
+Espero que te vaya bien. Estoy probando recetas de *.
+Anoche soñé que buscaba perlas en *. ¡Qué sueño tan raro!
+Espero que la vida te trate bien. ¿Te apetece un poco de *?
+Pierdo la noción del tiempo si me pongo a leer * antes de dormir.
+¿Qué tal se te dan los deportes? A * no me gana nadie.
+Hola, @. Me encantan la ropa y los complementos. Algún día diseñaré *.
+Siempre me preguntan por qué estoy tan *. ¡Ni yo lo sé!
+¡Adoro las flores! Me gustaría cultivar * dentro de casa.
+No puedo dormir. Me paso las noches pensando en dónde encontrar *.
+@, sueño con que alguien me pida *. ¿Con qué sueñas tú?
+Tengo un talento increíble. ¡Se me da de maravilla lo de *!
+Hola, @. La próxima vez que vengas te prepararé *. ¡No prometo nada!
+¡Buenos días! Estoy tan pendiente de * que ya ni sé qué hora es.
+¿Eres feliz? La vida a veces cuesta. Para alegrarte el día, toma: %.
+¿Qué tal? Es hora de descansar. Ponte un poco de * y relájate.
+¡Vamos! Pon todo en orden y disfruta de *. ¡Te lo has ganado!
+¿Cómo vas? Ya he hecho un hueco para * en mi rutina diaria.
+¿Qué tal todo? El otro día intenté * y fallé. ¡Volveré a probar!
+¿Cómo te sientes? Yo estoy tan * que ojalá dure para siempre.
+¡Cuánto tiempo! Todavía echo de menos aquellos días de *.
+¡Hola, @! Encontré esto y no lo necesito. Es para ti: %.
+Estos días no tengo ganas de nada. Para variar, empezaré con *.
+¿Estás comiendo bien? Preparé * y, sin saber por qué, me acordé de ti.
+@, ¿sabes algo de *? ¡Algún día tendré que probarlo!
+@, ojalá más gente leyera *. ¡Corre la voz!
+Te quiero, @. ¿Qué tal la vida? Yo me siento muy *. ¡Adiós!
+Escucha, @. Anoche soñé con *. Menos mal que solo fue un sueño.
+¿De verdad parezco tan insistente? ¡Será porque soy muy *!
+¡Arrr! Ya me he acostumbrado a *. ¡Quiero volver a navegar!
+@, ¿cómo haces para estar siempre tan *? ¡Dime tu secreto!
+Una pregunta, @. Cuando hablo de mí, todos dicen lo mismo: *. ¿Por qué?
+`);
+
+group(926,`
+@, gracias por comprar siempre en mi tienda. Acepte este detalle: %.
+¡Qué hambre da caminar tanto! En vez de paraguas debería llevar una caña. O quizá *...
+¿Ya usas mi alfombra? Es de primera y durará años. Es *. ¡Volvamos a hacer tratos!
+¿Llevas uno de mis diseños? Me cuentan que tú también diseñas. Tu trabajo es *.
+No pierdas de vista el precio de los nabos. ¡Vaya subidas y bajadas! Son como *.
+Nada debes temer. Nos une el destino. La clave de tu fortuna es *. Guárdala en tu corazón.
+Me alegra verte correr sin peligro por el pueblo. Ten cuidado con lo de *, @.
+Solo nos vemos el 31 de octubre. ¡Ten montones de chuches a mano! Mi favorita es *.
+En el norte andamos de cabeza con las fiestas. Yo solo reparto. ¡Y menuda carga de *!
+Siempre reparto vuestras cartas. Hoy me toca escribir. Quizá la próxima sea para *.
+@, me alegra verte tan feliz cuando vienes a Correos. Las cartas son como *, ¿verdad?
+Aunque no lo parezca, hago lo que puedo. Nadie entiende mi mirada. Seguro que es por *.
+@, solo hablamos en el tren. Soy como tú, muy *. ¡Me encanta viajar!
+Gracias por venir a escucharme. ¿Ya conoces «*»? ¡Menudo temazo! Te espero en el próximo concierto.
+¿Pican los peces? ¡La pesca es una batalla! En una palabra: *. ¡Je, je!
+Procura no perder nada raro. El otro día nos trajeron * y casi me caigo de espaldas.
+Trabajo en la planta de arriba de la tienda de Nook. Por la oferta de hoy te mando esto: %.
+Me parezco a mi hermano, pero soy el otro. Dejemos las presentaciones. ¡Toma esto! %
+Conseguí algo por canales muy especiales. Ya sabes dónde encontrarme. Te regalo esto: %.
+¿No habrás reiniciado? Hoy te dejo en paz. La próxima vez te haré repetir: ¡*!
+¡Qué gusto que me rescaten! Te escribo desde el barco. El mar está *. ¡Te traeré un recuerdo!
+@, recuerdo el día en que bajaste del tren. Tu cara decía «*». ¡Guardaré el secreto!
+Gracias por tus donaciones. ¿Has encontrado algún fósil de *? ¡Sería un hallazgo formidable!
+¿Cómo va la vida en tierra? Si te aburres, vente a navegar. ¡Mi barca es toda una *!
+@, ¡qué talento tienes para diseñar! Si haces ropa de *, seguro que se pone de moda.
+Bueno... quería... que te quedaras con esto... %. Ha sido un placer.
+¿Cuándo nos vimos por última vez? A mi edad hasta olvido que debo recordar. ¿Será eso *?
+Ay, madre. Esta vez * se va a enfadar de verdad. Espero que me eches una mano...
+Gracias por dar trabajo a mi hermano. Acepta este detalle de parte de los dos: %. ¡Y andando!
+Espero que no vayas contando chismes sobre mí. ¡Yo no soy *! No hables mal de mí, ¿vale?
+¿Otra vez vais a celebrar el Día del Pavo? ¡Espero que no! Esa fiesta es tan *... Ya sabes qué hacer.
+¡Qué grata sorpresa! Se nota cuánto te importa el entorno. Eso es *. Ojalá hubiera más gente como tú.
+¿Qué significa esa llave? ¿Es una clave? Si escribes en sueños, espera a despertar para echar la carta.
+@, ¿para qué sirve la llave que me mandaste? ¿Es algún tipo de contraseña?
+¿Qué es esa palabra clave? ¿Una contraseña? ¿Un juego? ¡Quiero saber las reglas!
+@, ¿te encuentras bien? No entiendo nada de esa llave. ¿Te has dado un golpe?
+¡Oye! No me mandes cosas raras. ¿Qué se supone que debo hacer con esa clave?
+Tu carta traía una llave dibujada. Le he dado mil vueltas y sigo sin saber qué abre.
+¡Enhorabuena! El premio es para ti. Te llevas esta maravilla: %. ¡Disfrútala!
+¡Qué suerte, @! Te llevas esto: %. Es mi forma de darte las gracias por tu amistad.
+¡Lo has logrado, @! Mira qué premio te ha tocado: %. ¡A celebrarlo!
+Vaya, @, parece que te ha tocado esto: %. ¡Guarda bien esa tarjeta!
+¡Has ganado! ¡Has ganado! Pero qué suerte tienes. ¡Y yo que creía que el premio sería para mí!
+Ya que tienes mi tarjeta, te corresponde un premio. Ahí va: %. ¡Qué suerte!
+¡Increíble, @! Acabas de ganar un premio fabuloso: %. ¡Te lo mereces!
+¡Eres un fenómeno! Por eso te llevas esto: %. Y con eso me despido.
+Has ganado algo genial: %. ¡A que hace ilusión abrir una carta así!
+¡Menuda suerte! ¿Será la tuya o la mía? En cualquier caso, aquí tienes tu premio: %.
+¡Qué suerte tienes! Todavía no me creo que hayas ganado esto: %.
+¡Vaya, has ganado! Seguro que es por lo bien que te portas conmigo. ¡Sigue así!
+`);
+assert.equal(Object.keys(lettersES).length,286);
+
+
+const mailCounts={mail:982,maila:384,mailb:384,mailc:384,ps:982,psz:384,super:982,superz:384};
+function mailTables(a){
+ return Object.fromEntries(Object.entries(mailCounts).map(([k,n])=>[k,european(a,k,n)]));
+}
+function mailText(s){
+ const codes={'¡':0,'¿':1,'á':35,'é':124,'í':130,'ñ':135,'ó':137,'ú':143,'Á':4,'|':205};
+ return Buffer.from([...s.replace(/[«»]/g,'"')].map(c=>{
+  assert(Object.hasOwn(codes,c)||/^[ -~]$/.test(c),'Letra desconocida '+c);
+  return codes[c]??c.charCodeAt(0);
+ }));
+}
+const specialSign=['','Da Morsi','Alcatifa','Graciela','Juana','Katrina','Ten cuidado','Soponcio','Renato','Carturo','Sol','Estrella','Fran','Totakeke','Martín','Eso es todo... creo','Tendo','Nendo','Ladino','Rese T.','Gulliver','El jefe de estación','Sócrates','Tu capitán','Pili','Mili','Tórtimer','Quiero una red...','Mi hermano y yo','Hasta pronto','No me delates','Cuida la naturaleza'];
+function originalLetter(i,src){
+ const op=split(src,false).filter(isOp).filter(v=>v!=='74'&&v!=='75');
+ const text=lettersES[i];
+ let out=[],col=0,lines=1;
+ const newline=()=>{out.push(205);lines++;col=0;};
+ const extra=op.filter(x=>x==='29').length;
+ const words=text.split(' ');
+ for(let w of words){
+  const part=[];let width=0;
+  for(let ch of w){
+   if(ch==='*'){part.push(127,38,127,39);width+=24;}
+   else if(ch==='@'){part.push(127,36);width+=8;}
+   else if(ch==='%'){part.push(127,40);width+=16;}
+   else {part.push(...mailText(ch));width++;}
+  }
+  if(col&&col+1+width>30)newline();
+  if(col){out.push(32);col++;}
+  out.push(...part);col+=width;
+ }
+ if(extra){
+  if(col+10>30)newline();
+  else if(col)out.push(32);
+  out.push(127,41);
+  if(extra===2)out.push(44,32,127,41);
+  out.push(33);
+ }
+ assert(lines<=6,'Demasiadas líneas '+i+': '+lines);
+ while(lines<=6)newline();
+ const buf=Buffer.from(out);
+ assert.deepEqual(split(buf,false).filter(isOp).sort(),op.sort(),'Variables de carta '+i);
+ return buf;
+}
+function mailRow(key,i,src,pal,en,names){
+ if(key==='mail'&&i===49)return Buffer.concat([mailText('¡Soy Ladino el Honrado!|El rey de las ventas llega|a tu pueblo el '),Buffer.from([127,37]),mailText(' de '),Buffer.from([127,36]),mailText('|a las '),Buffer.from([127,38]),mailText(' horas.|¡Busca mi tienda!||')]);
+ if(key==='mailc'&&i===250)return Buffer.concat([mailText('¡Vuelve a '),Buffer.from([127,58]),mailText('!|')]);
+ if(key==='mail'&&lettersES[i])return originalLetter(i,src);
+ if(key==='super'&&lettersES[i])return mailText(i>=964?'¡Enhorabuena, |!':['Hola, |:','Para |:','¡Buenas, |!','¡Hola, |!','¿Qué tal, |?'][i%5]);
+ if(key==='ps'&&lettersES[i]){
+  if(i<926){
+   const name=names.subarray((i-690)*8,(i-689)*8);
+   return Buffer.concat([mailText(['Un abrazo, ','De ','Hasta pronto, ','Con cariño, ','Con afecto, ','Saludos de '][i%6]),name]);
+  }
+  if(i===926)return Buffer.from([68,101,32,127,38,127,39]);
+  if(i<958)return mailText(specialSign[i-926]);
+  return Buffer.from([68,101,32,127,i<964?42:37]);
+ }
+ if(['mail','ps','super'].includes(key)&&i<2)return src;
+ if(!pal.length){
+  if(key==='super'&&src.includes(205))return Buffer.from([205]);
+  if(key==='ps'&&i>=192&&i<=196)return mailText('Extra');
+  assert(!src.some(c=>c!==205&&c!==32),key+' vacío '+i);
+  return src;
+ }
+ const source=split(src,false),usOps=source.filter(isOp);
+ assert(commonWords(source,split(en,true))||key==='super'&&i===34,key+' desalineado '+i);
+ const out=[];
+ for(const x of split(pal,true)){
+  if(!isOp(x)){assert(x!==127);out.push(x);continue;}
+  const type=parseInt(x.slice(0,2),16),v=parseInt(x.slice(2,6),16);
+  if(type===19){
+   if(v>2)out.push(...hex(x.slice(6)).toString('latin1').split('\xfe')[0].split('').map(c=>c.charCodeAt(0)));
+   continue;
+  }
+  assert.equal(type,4);
+  if(v===16||v===17)continue; // El artículo inglés automático no se usa en castellano.
+  assert(v>=18&&v<=37);
+  const slot=byte(v+(v<=27?18:26));
+  assert(usOps.includes(slot)||key==='maila'&&i===172,key+' variable '+i);
+  out.push(127,parseInt(slot,16));
+ }
+ if(key.startsWith('super')&&!out.includes(205))out.unshift(205);
+ if(key==='mail')while(out.filter(x=>x===205).length<6)out.push(205);
+ return Buffer.from(out);
+}
+function translateMail(first,en,es,names){
+ for(const [key,n] of Object.entries(mailCounts)){
+  const limit={mail:192,maila:64,mailb:96,mailc:32,super:24,superz:24,ps:32,psz:32}[key];
+  repack(first,key,n,(src,i)=>{
+   const row=mailRow(key,i,src,es[key][i],en[key][i],names);
+   const list=split(row,false);
+   const widths={'24':8,'25':8,'26':16,'27':8,'28':16,'29':8,'2a':8,'3d':10,'3e':4,'3f':8};
+   const expanded=list.reduce((s,x)=>s+(!isOp(x)?1:widths[x]||16),0);
+   assert(expanded<=limit,key+' '+i+' expansión '+expanded);
+   assert(row.length<=limit,key+' '+i+' ocupa '+row.length);
+   if(key==='mail')assert.equal(row.filter(c=>c===205).length,6);
+   if(key.startsWith('super')&&src.includes(205))assert(row.includes(205));
+   assert(!row.includes(128));
+   return row;
+  });
+ }
+}
+
 function verifyImage(files){
   const original=fs.openSync(usa,'r'),candidate=fs.openSync(dest,'r');
   try{
@@ -618,7 +1031,7 @@ try {
     const get=name=>fs.readFileSync(extract(t,name,lang));
     const a=get('forest_1st_script.arc');
     return {
-      msg:european(get('forest_msg.arc'),'msg',16273),
+      mail:mailTables(a),msg:european(get('forest_msg.arc'),'msg',16273),
       strings:european(a,'string',2107),opts:european(a,'select',607),
       npc:member(get('forest_2nd.arc'),'npc_name_str_table.bin'),
       items:catalog(get('forestd.map').toString('latin1'),get('forestd.rel.szs'),4)
@@ -646,6 +1059,7 @@ try {
     if(!b.length||b.includes(127)||b.includes(128)||/abcdefgh|TRANSLATE/i.test(b.toString('latin1')))return v;
     return i===1653?Buffer.from('sept.'):b;
   });
+  translateMail(files['forest_1st.arc'].bytes,en.mail,es.mail,es.npc);
   const a=files['forest_2nd.arc'].bytes;
   const npc=member(a,'npc_name_str_table.bin');
   assert(npc.equals(en.npc)&&es.npc.length===npc.length&&npc.length===1888);
@@ -722,6 +1136,20 @@ try {
     updated.push(key);
   }
   for(const key of ['obj_s_notice_tex','obj_w_notice_tex','obj_s_sightmap_tex','obj_w_sightmap_tex','obj_s_melody_tex','obj_w_melody_tex','elc_win_light_tex','kan_win_map_tex','kan_win_acre_tex','inv_mwin_items_tex','inv_mwin_letters_tex','inv_mwin_bells_tex','tim_win_mon_tex_rgb_i4'])assert(updated.includes(key),key);
+  // Match repeated shop and stationery tiles by model occurrence.
+  for(const [key,tiles] of us.variants){
+    const src=en.items.variants.get(key);
+    const target=es.items.variants.get(key.replace('_us_','_'));
+    for(let i=0;i<tiles.length;i++){
+      const d=tiles[i],eng=src?.[i];
+      const sp=(key==='rom_shop4_2_us_sign01_tex'&&i===1)?es.items.variants.get(key)?.[0]:target?.[i];
+      if(!eng||!sp||sp.length!==d.length||d.equals(sp))continue;
+      if(!d.equals(eng)&&key!=='rom_shop4_1_us_sign03_tex')continue;
+      assert(sp.some(Boolean));
+      sp.copy(d);updated.push(key+'#'+i);
+    }
+  }
+
   // PAL GX IA4 128x16, 8x4 tiles. US uses two linear N64 IA4+4 strips.
   const halves=['log_win_logo3_tex','log_win_logo4_tex'].map(k=>us.graphics.get(k));
   const title=es.items.graphics.get('log_win_logo');
@@ -741,6 +1169,7 @@ try {
   updated.push('log_win_logo3_tex','log_win_logo4_tex');
   console.log('Graphics:',updated.length);
   const compressed=pack(us.b);
+  assert(unpack(compressed).equals(us.b),'Yaz0 round trip');
   console.log('Yaz0 bytes:',compressed.length,rel.length);
   assert(compressed.length<=rel.length);
   rel.fill(0);compressed.copy(rel);
