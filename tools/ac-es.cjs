@@ -501,8 +501,8 @@ function catalog(map,szs,section){
   assert.equal(tables.size,18);
   // Match named, fixed-size graphics across all three builds before transplanting.
   const graphics=new Map(),seen=new Set();
-  for(const [,off,size,key] of map.matchAll(/^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+32\s+(\S+)\s+dataobject\.obj/gm)){
-    if(!/^(?:obj_[sw]_(?:notice|sightmap|melody)|elc_win_light|kan_win_(?:map|acre)|inv_mwin_(?:items|bells|letters)|inv_(?:mushi|sakana)_moji|tim_win_[a-z]+|clk_win_[a-z]+|cal_win_[a-z]+|dia_win_[a-z]+|fri_win_[a-z]+|tyo_win_[a-z]+|pas_win_[a-z]+|kei_win_[a-z]+|pos_win_post|fkm_win_house|mny_win_money|dir_win_diary|clg_win_(?:top|bottom))_tex(?:_rgb_(?:i4|ia8))?$/.test(key))continue;
+  for(const [,off,size,key] of map.matchAll(/^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+(?:32|4)\s+(\S+)\s+dataobject\.obj/gm)){
+    if(!/^(?:obj_shop_soldout|kai_sousa_(?:icons|letters|punct|ok|backspace|cursor|space|caps|small|inkmoji)|onp_win_(?:[qa-g]|play|erase|ok)|ef_kore|cam_win_camera|obj_[sw]_(?:notice|sightmap|melody)|elc_win_light|kan_win_(?:map|acre)|inv_mwin_(?:items|bells|letters)|inv_(?:mushi|sakana)_moji|tim_win_[a-z]+|clk_win_[a-z]+|cal_win_[a-z]+|dia_win_[a-z]+|fri_win_[a-z]+|tyo_win_[a-z]+|pas_win_[a-z]+|kei_win_[a-z]+|pos_win_post|fkm_win_house|mny_win_money|dir_win_diary|clg_win_(?:top|bottom))_tex(?:_rgb_(?:i4|ia8))?$/.test(key) && !/^(?:obj_[sw]_post_side1_tex_txt|log_win_logo(?:[34]_tex)?)$/.test(key))continue;
     const pos=parseInt(off,16),len=parseInt(size,16);
     if(seen.has(key)){graphics.delete(key);continue;}
     seen.add(key);
@@ -722,6 +722,23 @@ try {
     updated.push(key);
   }
   for(const key of ['obj_s_notice_tex','obj_w_notice_tex','obj_s_sightmap_tex','obj_w_sightmap_tex','obj_s_melody_tex','obj_w_melody_tex','elc_win_light_tex','kan_win_map_tex','kan_win_acre_tex','inv_mwin_items_tex','inv_mwin_letters_tex','inv_mwin_bells_tex','tim_win_mon_tex_rgb_i4'])assert(updated.includes(key),key);
+  // PAL GX IA4 128x16, 8x4 tiles. US uses two linear N64 IA4+4 strips.
+  const halves=['log_win_logo3_tex','log_win_logo4_tex'].map(k=>us.graphics.get(k));
+  const title=es.items.graphics.get('log_win_logo');
+  const digest=v=>require('node:crypto').createHash('sha256').update(v).digest('hex');
+  assert.equal(digest(Buffer.concat(halves)),'afdadd187097abad42f936599fec1b7eb50f731d91bd4e379a97c0cc37147fe3');
+  assert.equal(digest(title),'10800ebf6b0425a6e3b671688e81d4d3034b0cf37195ed63ec344594583dc70f');
+  const swap=v=>(v>>4)|((v&15)<<4);
+  for(let y=0;y<16;y++)for(let x=0;x<128;x++){
+    const i=512*(y>>2)+32*(x>>3)+8*(y%4)+x%8;
+    halves[x>>6][64*y+x%64]=swap(title[i]);
+  }
+  const linear=Buffer.concat(halves);
+  for(let tile=0;tile<64;tile++)for(let j=0;j<32;j++){
+    const x=(tile%16)*8+j%8,y=(tile>>4)*4+(j>>3);
+    assert.equal(swap(linear[(x>=64?1024:0)+64*y+x%64]),title[32*tile+j]);
+  }
+  updated.push('log_win_logo3_tex','log_win_logo4_tex');
   console.log('Graphics:',updated.length);
   const compressed=pack(us.b);
   console.log('Yaz0 bytes:',compressed.length,rel.length);
