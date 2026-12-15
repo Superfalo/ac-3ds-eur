@@ -407,9 +407,9 @@ static void banti_draw_hiduke(Gfx** gfx_pp, GAME_PLAY* play, int alpha) {
     gDPSetEnvColor(gfx_pp[0]++, 80, 40, 40, a);
 
     banti_draw_hiduke_sub(gfx_pp, (GAME*)play, &banti.month_anim, banti.displayed_time.month - 1,
-                          banti.next_time.month - 1, 0);
+                          banti.next_time.month - 1, 1);
     banti_draw_hiduke_sub(gfx_pp, (GAME*)play, &banti.day_anim, banti.displayed_time.day - 1, banti.next_time.day - 1,
-                          1);
+                          0);
 }
 
 extern u8 clk_win_jikan0_TA_tex_txt[];
