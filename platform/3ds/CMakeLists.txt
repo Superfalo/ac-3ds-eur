@@ -161,7 +161,7 @@ set_property(SOURCE "${PC_DIR}/src/pc_disc.c" APPEND PROPERTY COMPILE_DEFINITION
              "readdir=ac3ds_disc_readdir") # hidden entries skipped: macOS "._" files (game/disc_3ds.c)
 
 set_property(SOURCE "${P3DS}/game/ac3ds_main.c" "${P3DS}/game/status_3ds.c" APPEND PROPERTY COMPILE_DEFINITIONS
-             "AC3DS_VERSION=\"${PROJECT_VERSION}\"")
+             "AC3DS_VERSION=\"RC6\"")
 
 # Town ordinances (game/ordinance_3ds.c).
 set(BELL_BOOM_SOURCES

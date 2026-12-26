@@ -327,6 +327,17 @@ extern void mSC_get_event_name_str(u8* buf, int buf_len, int soncho_event) {
     };
 
     mString_Load_StringFromRom(buf, buf_len, mString_SONCHO_EVENT_NAME_START + chg_string_idx[soncho_event & 0x7F]);
+#ifdef TARGET_3DS
+    /* Spanish PAL string 0x703 includes a trailing space before the town name. */
+    if ((soncho_event & 0x7F) == mSC_EVENT_TOWN_DAY) {
+        const int prefix_len = 7;
+        int available = buf_len - prefix_len;
+        if (available > 0) {
+            mem_copy(buf + prefix_len, Save_Get(land_info).name,
+                     available < LAND_NAME_SIZE ? available : LAND_NAME_SIZE);
+        }
+    }
+#endif
 }
 
 extern void mSC_event_name_set(u8 soncho_event) {
@@ -334,10 +345,12 @@ extern void mSC_event_name_set(u8 soncho_event) {
     int ofs = 0; // for town day name
 
     if (soncho_event < mSC_EVENT_NUM) {
+#ifndef TARGET_3DS
         if (soncho_event == mSC_EVENT_TOWN_DAY) {
             mLd_CopyLandName(event_name_buf, Save_Get(land_info).name);
             ofs = mMl_strlen(event_name_buf, LAND_NAME_SIZE, CHAR_SPACE);
         }
+#endif
 
         mSC_get_event_name_str(event_name_buf + ofs, mIN_ITEM_NAME_LEN - ofs, soncho_event);
         mMsg_Set_item_str(mMsg_Get_base_window_p(), mMsg_ITEM_STR1, event_name_buf, mIN_ITEM_NAME_LEN);

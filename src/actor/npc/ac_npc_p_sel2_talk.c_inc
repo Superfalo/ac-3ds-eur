@@ -291,7 +291,11 @@ static void aNPS2_copy_hokanohito(NPC_P_SEL2_ACTOR* p_sel2, u8* str) {
 }
 
 static void aNPS2_set_choice_str(NPC_P_SEL2_ACTOR* p_sel2, int type) {
+#ifdef TARGET_3DS
+    static u8 new_player_str[7] = "Crear  ";
+#else
     static u8 new_player_str[7] = "I'm new";
+#endif
     mChoice_c* choice_win = mChoice_Get_base_window_p();
     u8* str_p[mChoice_CHOICE_NUM];
     u8* str = static_str;

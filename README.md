@@ -1,6 +1,13 @@
 # Animal Crossing en castellano para New Nintendo 3DS
 
-**[Descargar Animal Crossing ES 1.0 RC2](https://github.com/Superfalo/ac-3ds-eur/releases/download/v1.0-rc2/Animal-Crossing-ES-RC2.zip)** · [Notas de la versión](https://github.com/Superfalo/ac-3ds-eur/releases/tag/v1.0-rc2)
+**[Descargar Animal Crossing ES 1.0 RC6](https://github.com/Superfalo/ac-3ds-eur/raw/refs/heads/3ds-port/descargas/Animal-Crossing-ES-RC6.zip)**
+
+## Actualización desde RC2, RC3, RC4 o RC5
+
+1. Guarda con el giroide y cierra el juego. Copia SD:/3ds/ac3ds/save/ al ordenador.
+2. Para jugar desde HOME, copia SD/cias/AnimalCrossing-ES.cia a SD:/cias/ e instálalo en FBI con Install CIA. Conserva el título anterior. El identificador es 000400000FAC3E00 y la versión interna es 1028.
+3. Para Homebrew Launcher sustituye SD:/3ds/ac3ds.3dsx. Si usas ambos métodos, actualiza ambos.
+4. Conserva SD:/3ds/ac3ds/game.iso, la partida, los ajustes y SD:/3ds/dspfirm.cdc. Comprueba que figura RC6. Si pide crear un pueblo nuevo, sal sin guardar y revisa la ruta.
 
 Juega al Animal Crossing de GameCube en castellano en tu New 3DS. El juego se ejecuta de forma nativa, con mapa táctil en la pantalla inferior, cámara continua y opción de texto rápido.
 
@@ -18,7 +25,7 @@ Juega al Animal Crossing de GameCube en castellano en tu New 3DS. El juego se ej
 
 ## 2. Prepara la imagen en castellano
 
-1. Descarga y descomprime **Animal-Crossing-ES-RC2.zip**. Los archivos automáticos «Source code» son para desarrollo.
+1. Descarga y descomprime **Animal-Crossing-ES-RC6.zip**. Los archivos automáticos «Source code» son para desarrollo.
 2. En la carpeta donde está `Preparar.cjs`, abre PowerShell. Mantén tus dos imágenes originales en otra carpeta.
 3. Ejecuta este comando cambiando las tres primeras rutas por las tuyas. Deja las comillas si hay espacios.
 
@@ -43,9 +50,11 @@ El identificador del CIA es `000400000FAC3E00`. Si ya corresponde a otra aplicac
 
 ## Qué incluye esta versión
 
-La adaptación cubre diálogos, nombres de vecinos y objetos, inventario, correo, carteles, mapa y reloj de 24 horas. RC2 añade el instalador y 74 muestras de voz de la edición española para las letras, la eñe y los números.
+La adaptación cubre diálogos, nombres de vecinos y objetos, inventario, correo, carteles, mapa y reloj de 24 horas. Desde RC2 incluye el instalador y 74 muestras de voz de la edición española para las letras, la eñe y los números.
 
-Es una **versión de prueba**. El CIA se instaló en Azahar y llegó a la pantalla de título. Falta validar en consola física las voces durante el juego y el ciclo completo de guardado y carga de RC2. Pueden quedar textos en inglés, especialmente mensajes técnicos y juegos de NES. El enlace con Game Boy Advance no está disponible.
+RC6 coloca «Día de» antes del nombre del pueblo en el calendario y en los diálogos del alcalde. La opción de crear personaje se llama «Crear». Se han revisado las etiquetas del museo y de adivinación en el correo. Incluye los cambios anteriores de calendario, diario, pesca, estación, barco y guardado.
+
+Versión de prueba. Se han verificado el contenido de la CIA y las rutinas ARM con entradas simuladas. RC6 queda pendiente de prueba en consola. Pueden quedar textos en inglés. El enlace con Game Boy Advance no está disponible. Los ejecutables proceden de parches sobre RC5 y no de una compilación limpia de la rama.
 
 ## Problemas frecuentes
 

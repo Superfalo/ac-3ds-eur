@@ -251,8 +251,8 @@ static Rgba pill_colour(Settings s, SettingId id)
  * Accents are single bytes in the game's font, expressed in octal. */
 static const struct { const char* label; const char* note; } s_es[SETTING_COUNT] = {
     [SETTING_SKIP_RESETTI] = { "Omitir a Rese T.", "Se aplica al volver al pueblo" },
-    [SETTING_PICTURE_SHAPE] = { "Imagen", "Panor\043mica, 4:3 con bandas o estirada" },
-    [SETTING_CONTINUOUS_CAMERA] = { "C\043mara continua", "Sin ella, la c\043mara se para en cada l\202mite" },
+    [SETTING_PICTURE_SHAPE] = { "Imagen", "4:3 para ver los cuadros completos" },
+    [SETTING_CONTINUOUS_CAMERA] = { "C\043mara continua", "Desactiva si hay tirones entre parcelas" },
     [SETTING_SHARP_TEXTURES] = { "Texturas n\202tidas", "Sin suavizado en las texturas 3D" },
     [SETTING_FAST_TEXT] = { "Texto r\043pido", "Como al pulsar B en los di\043logos" },
     [SETTING_SHOP_WITHOUT_VISITOR] = { "Ampliar la tienda sin visitas", "No exige visitantes en la pr\211xima reforma" },

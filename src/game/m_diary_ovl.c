@@ -736,6 +736,9 @@ static void mDI_set_frame_dl(GRAPH* graph, mSM_MenuInfo_c* menu_info, mDI_Ovl_c*
 
     // clang-format off
     static f32 month_tex_adjust[lbRTC_MONTHS_MAX] = {
+#ifdef TARGET_3DS
+        -32.0f, -22.0f, -32.0f, -48.0f, -37.0f, -45.0f, -50.0f, -25.0f, 3.0f, -20.0f, 2.0f, -3.0f,
+#else
         -26.0f,
         -16.0f,
         -40.0f,
@@ -748,6 +751,7 @@ static void mDI_set_frame_dl(GRAPH* graph, mSM_MenuInfo_c* menu_info, mDI_Ovl_c*
         -23.0f,
         -6.0f,
         -6.0f,
+#endif
     };
     // clang-format on
 

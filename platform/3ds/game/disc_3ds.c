@@ -54,25 +54,19 @@ static bool check_id(const unsigned char header[8])
     case DISC_ID_OK:
         return true;
     case DISC_ID_OTHER_REGION: {
-        const char* region = disc_check_region((char)header[3]);
         snprintf(message, sizeof(message),
-                 "%.120s is %s%s version of Animal Crossing (%s).\n\n"
-                 "The port only works with the USA version (GAFE01) for now: make it the only disc image "
-                 "in the folder.",
-                 s_name, region != NULL ? "the " : "a non-USA", region != NULL ? region : "", id);
+                 "Disco incompatible: %.120s.\n\nUsa Preparar.cjs con ambos discos y deja solo el game.iso generado en SD:/3ds/ac3ds/.",
+                 s_name);
         break;
     }
     case DISC_ID_OTHER_REVISION:
         snprintf(message, sizeof(message),
-                 "%.120s is a later release of the USA version (revision %d).\n\n"
-                 "The port only works with the first release (revision 0).",
+                 "%.120s (rev. %d) incompatible.\n\nUsa el disco USA GAFE01 rev. 0 y el europeo con Preparar.cjs.",
                  s_name, header[7]);
         break;
     default:
         snprintf(message, sizeof(message),
-                 "%.120s isn't Animal Crossing (its game ID is %s).\n\n"
-                 "Put your Animal Crossing disc image (USA, GAFE01) in sdmc:/3ds/ac3ds/ instead, as the "
-                 "only disc image there.",
+                 "%.120s no es Animal Crossing (ID %s).\n\nDeja solo el game.iso generado por Preparar.cjs en SD:/3ds/ac3ds/.",
                  s_name, id);
         break;
     }
@@ -101,16 +95,12 @@ bool disc3ds_open(void)
 {
     char message[MESSAGE_MAX];
     if (!find_image(s_name, sizeof(s_name))) {
-        status3ds_fatal("No disc image found.\n\n"
-                        "Put your own Animal Crossing disc image (the USA version, GAFE01: an .iso, .gcm or "
-                        ".ciso file) in the folder sdmc:/3ds/ac3ds/ on the SD card. An .rvz or .nkit file "
-                        "must be turned into an .iso first (Dolphin can).");
+        status3ds_fatal("Falta game.iso.\n\nUsa Preparar.cjs con tus discos USA y europeo. Copia el game.iso generado a SD:/3ds/ac3ds/ y deja solo esa imagen en la carpeta.");
         return false;
     }
     if (!whole()) {
         snprintf(message, sizeof(message),
-                 "%.120s is incomplete: it's smaller than the disc it was copied from.\n\n"
-                 "Copy it to the SD card again, or dump your disc again.",
+                 "Copia incompleta de %.120s.\n\nVuelve a copiar el game.iso generado por Preparar.cjs a SD:/3ds/ac3ds/.",
                  s_name);
         status3ds_fatal(message);
         return false;
@@ -118,8 +108,7 @@ bool disc3ds_open(void)
     unsigned char header[8];
     if (!pc_disc_init() || !pc_disc_read(0, header, sizeof(header))) {
         snprintf(message, sizeof(message),
-                 "%.120s can't be read as a GameCube disc image.\n\n"
-                 "Copy it to the SD card again, as the .iso, .gcm or .ciso file your dump made.",
+                 "No se puede leer %.120s.\n\nCopia de nuevo el game.iso generado por Preparar.cjs a SD:/3ds/ac3ds/.",
                  s_name);
         status3ds_fatal(message);
         return false;

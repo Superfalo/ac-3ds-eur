@@ -38,12 +38,12 @@ static u32 mCD_sp_soncho_chk(lbRTC_year_t year, lbRTC_month_t month, lbRTC_day_t
 
     switch (month) {
         case lbRTC_JUNE:
-#if VERSION == VER_GAFU01_00
+#if defined(TARGET_3DS) || VERSION == VER_GAFU01_00
             wday = lbRTC_Week(year, month, day);
 #else
             wday = lbRTC_Week(year, month, day + 1);
 #endif
-            if (wday == lbRTC_SUNDAY && 1 + ((day - wday) / lbRTC_WEEK) == 3) {
+            if (wday == lbRTC_SUNDAY && day >= 15 && day <= 21) {
                 chk = (1 << 0);
             }
             break;
@@ -123,10 +123,12 @@ static void mDC_set_string(mCD_Ovl_c* calendar) {
         u8 string[mCD_EVENT_NAME_STR_LEN];
 
         mem_clear(string, sizeof(string), CHAR_SPACE);
-        if (event_idx == 4) {
+#ifndef TARGET_3DS
+        if (event_idx == mSC_EVENT_TOWN_DAY) {
             mLd_CopyLandName(string, Save_Get(land_info).name);
             len = mMl_strlen(string, LAND_NAME_SIZE, CHAR_SPACE);
         }
+#endif
 
         mSC_get_event_name_str(string + len, sizeof(string) - len, event_idx);
         mem_copy(calendar->event_name_str, string, mCD_EVENT_NAME_STR_LEN);
@@ -163,6 +165,15 @@ static void mDC_set_disp_table(mCD_Ovl_c* calendar) {
     calendar->day_type = (entry_p->day_data[calendar->_1057] >> 5) & 7; // probably a struct bitfield
 }
 
+/* The RTC and event IDs keep Sunday = 0. Only the displayed grid changes. */
+static int mCD_column(int weekday) {
+#ifdef TARGET_3DS
+    return (weekday + lbRTC_WEEK - 1) % lbRTC_WEEK;
+#else
+    return weekday;
+#endif
+}
+
 static int mDC_weekly_to_day_data(mCD_month_entry_c* entry, int week, u32 days_after) {
     u8* data_p = &entry->day_data[days_after];
     int ret = 0;
@@ -188,7 +199,7 @@ static lbRTC_day_t mDC_day_to_day_data(mCD_month_entry_c* entry, lbRTC_day_t day
     u8* day_p = entry->day_data;
     lbRTC_day_t i;
 
-    for (i = 0; (*day_p & 0x1F) != day && i < 37; i++) {
+    for (i = 0; i < 37 && (*day_p & 0x1F) != day; i++) {
         day_p++;
     }
 
@@ -206,7 +217,8 @@ static u8 mDC_get_calendar_day_position(mCD_Ovl_c* calendar, lbRTC_day_t day) {
     lbRTC_day_t i = 0;
 
     while (TRUE) {
-        if (i > 37 || day == (entry->day_data[i] & 0x1F)) {
+        if (i >= 37) return 0;
+        if (day == (entry->day_data[i] & 0x1F)) {
             break;
         }
         
@@ -238,6 +250,8 @@ static void mCD_make_calendar_event_sanka_check(lbRTC_year_t year, lbRTC_month_t
 static void mDC_set_event_day_data(mCD_month_entry_c* entry, lbRTC_month_t month, lbRTC_day_t day, u8 event, u8 day_type, u8 p6) {
     mCD_month_entry_c* month_entry = &entry[month - 1];
     int chg_day = mDC_day_to_day_data(month_entry, day);
+    /* A saved 29 February has no cell in a common year. */
+    if (chg_day >= 37) return;
     u8* data_p = &month_entry->day_data[chg_day];
 
     if (p6 == TRUE && ((*data_p >> 5) & 7) == 2) {
@@ -263,7 +277,7 @@ static void mCD_make_calendar_data_init(mCD_month_entry_c* entry) {
 }
 
 static void mCD_make_calendar_data_holiday_and_icon(mCD_month_entry_c* entry, lbRTC_year_t year, lbRTC_month_t month, int player_no) {
-    int first_weekday = lbRTC_Week(year, month, 1);
+    int first_weekday = mCD_column(lbRTC_Week(year, month, 1));
     int days = lbRTC_GetDaysByMonth(year, month);
     int end_day = first_weekday + days;
     int i;
@@ -274,7 +288,7 @@ static void mCD_make_calendar_data_holiday_and_icon(mCD_month_entry_c* entry, lb
 
         *data_p = day;
         entry->_25[i] = mCD_make_icon(year, month, day, player_no);
-        if ((i % lbRTC_WEEK) == lbRTC_SUNDAY) {
+        if ((i % lbRTC_WEEK) == mCD_column(lbRTC_SUNDAY)) {
             *data_p = (*data_p & 0x1F) | (mCD_DAY_FIRST_OF_WEEK << 5);
         } else {
             *data_p = (*data_p & 0x1F) | (1 << 5);
@@ -305,12 +319,19 @@ static void mCD_make_calendar_data_fixed_day_event(mCD_month_entry_c* entry) {
         // clang-format off
         { lbRTC_JANUARY,  1,           mSC_EVENT_NEW_YEARS_DAY},
         {lbRTC_FEBRUARY,  2,           mSC_EVENT_GROUNDHOG_DAY},
+#ifdef TARGET_3DS
+        {   lbRTC_MARCH, 15,         mSC_EVENT_SPRING_CLEANING},
+#endif
         {   lbRTC_APRIL,  1,          mSC_EVENT_APRILFOOLS_DAY},
         {   lbRTC_APRIL,  5, mSC_EVENT_CHERRY_BLOSSOM_FESTIVAL},
         {   lbRTC_APRIL,  6, mSC_EVENT_CHERRY_BLOSSOM_FESTIVAL},
         {   lbRTC_APRIL,  7, mSC_EVENT_CHERRY_BLOSSOM_FESTIVAL},
         {   lbRTC_APRIL, 22,              mSC_EVENT_NATURE_DAY},
+#ifdef TARGET_3DS
+        {     lbRTC_MAY,  1,               mSC_EVENT_LABOR_DAY},
+#else
         {     lbRTC_MAY,  1,         mSC_EVENT_SPRING_CLEANING},
+#endif
         {    lbRTC_JULY,  4,          mSC_EVENT_FIREWORKS_SHOW},
         {  lbRTC_AUGUST, 12,           mSC_EVENT_METEOR_SHOWER},
         {  lbRTC_AUGUST, 21,            mSC_EVENT_FOUNDERS_DAY},
@@ -342,7 +363,9 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
         {      lbRTC_MAY, 2,   lbRTC_SUNDAY, 0,      mSC_EVENT_MOTHERS_DAY},
         {     lbRTC_JUNE, 2,   lbRTC_FRIDAY, 0,   mSC_EVENT_GRADUATION_DAY},
         {     lbRTC_JUNE, 3,   lbRTC_SUNDAY, 0,      mSC_EVENT_FATHERS_DAY},
+#ifndef TARGET_3DS
         {lbRTC_SEPTEMBER, 1,   lbRTC_MONDAY, 0,        mSC_EVENT_LABOR_DAY},
+#endif
         {  lbRTC_OCTOBER, 2,   lbRTC_MONDAY, 0,    mSC_EVENT_EXPLORERS_DAY},
         { lbRTC_NOVEMBER, 1,   lbRTC_MONDAY, 1,       mSC_EVENT_MAYORS_DAY},
         { lbRTC_NOVEMBER, 4, lbRTC_THURSDAY, 0, mSC_EVENT_HARVEST_FESTIVAL},
@@ -357,14 +380,14 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
     int k;
 
     for (i = 0; i < ARRAY_COUNT(event_table); i++) {
-        lbRTC_day_t day = mDC_weekly_to_day_data(&entry[event_table[i].month - 1], event_table[i].week, event_table[i].weekday);
+        lbRTC_day_t day = mDC_weekly_to_day_data(&entry[event_table[i].month - 1], event_table[i].week, mCD_column(event_table[i].weekday));
         
         day += event_table[i].days_after;
         mDC_set_event_day_data(entry, event_table[i].month, day, event_table[i].event, mCD_DAY_EVENT, 0);
     }
 
     month_entry = &entry[lbRTC_JUNE - 1];
-    for (j = 0; j < 37; j += lbRTC_WEEK) {
+    for (j = mCD_column(lbRTC_SUNDAY); j < 37; j += lbRTC_WEEK) {
         int day = month_entry->day_data[j] & 0x1F;
 
         if (day > 0) {
@@ -373,7 +396,7 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
     }
 
     month_entry = &entry[lbRTC_NOVEMBER - 1];
-    for (k = 0; k < 37; k += lbRTC_WEEK) {
+    for (k = mCD_column(lbRTC_SUNDAY); k < 37; k += lbRTC_WEEK) {
         int day = month_entry->day_data[k] & 0x1F;
 
         if (day > 0) {

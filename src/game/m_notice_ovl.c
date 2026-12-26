@@ -499,18 +499,18 @@ static void mNT_set_num_strings_dl(GAME* game, int page_no, f32 x, f32 y) {
                          0.75f, mFont_MODE_POLY);
 }
 
-u8 january_str[7] = "January";
-u8 february_str[8] = "February";
-u8 march_str[5] = "March";
-u8 april_str[5] = "April";
-u8 may_str[3] = "May";
-u8 june_str[4] = "June";
-u8 july_str[4] = "July";
-u8 august_str[6] = "August";
-u8 september_str[9] = "September";
-u8 october_str[7] = "October";
-u8 november_str[8] = "November";
-u8 december_str[8] = "December";
+u8 january_str[3] = "ene";
+u8 february_str[3] = "feb";
+u8 march_str[3] = "mar";
+u8 april_str[3] = "abr";
+u8 may_str[4] = "mayo";
+u8 june_str[3] = "jun";
+u8 july_str[3] = "jul";
+u8 august_str[3] = "ago";
+u8 september_str[3] = "sep";
+u8 october_str[3] = "oct";
+u8 november_str[3] = "nov";
+u8 december_str[3] = "dic";
 u8 qqq_str[3] = "???";
 
 typedef struct {
@@ -529,7 +529,7 @@ static void mNT_set_day_strings_dl(GAME* game, lbRTC_time_c* time_p, f32 x, f32 
         mNT_MONTH_STR(october_str), mNT_MONTH_STR(november_str), mNT_MONTH_STR(december_str),
         mNT_MONTH_STR(qqq_str)
     };
-    static u8 comma_str[1] = ",";
+
 
     u8 day_str[2];
     u8 year_str[4];
@@ -543,15 +543,12 @@ static void mNT_set_day_strings_dl(GAME* game, lbRTC_time_c* time_p, f32 x, f32 
     str_p = &month_str[time_p->month - 1];
     month_width = (f32)mFont_GetStringWidth(str_p->str, str_p->len, TRUE) * 0.75f;
 
-    mFont_SetLineStrings(game, str_p->str, str_p->len, (x + 213.0f) - month_width, -y + 46, 0, 0, 255, 255, FALSE, TRUE,
+    mFont_SetLineStrings(game, str_p->str, str_p->len, (x + 229.0f) - month_width, -y + 46, 0, 0, 255, 255, FALSE, TRUE,
                          0.75f, 0.75f, mFont_MODE_POLY);
 
     mFont_UnintToString(day_str, 2, time_p->day, 2, FALSE, TRUE, TRUE);
-    mFont_SetLineStrings(game, day_str, sizeof(day_str), x + 215.0f, -y + 46, 0, 0, 255, 255, FALSE, TRUE, 0.75f, 0.75f,
+    mFont_SetLineStrings(game, day_str, sizeof(day_str), x + 172.0f, -y + 46, 0, 0, 255, 255, FALSE, TRUE, 0.75f, 0.75f,
                          mFont_MODE_POLY);
-
-    mFont_SetLineStrings(game, comma_str, sizeof(comma_str), x + 227.0f, -y + 46, 0, 0, 255, 255, FALSE, TRUE, 0.75f,
-                         0.75f, mFont_MODE_POLY);
 
     mFont_UnintToString(&year_str[0], 2, time_p->year / 100, 2, FALSE, TRUE, FALSE);
     mFont_UnintToString(&year_str[2], 2, time_p->year % 100, 2, FALSE, TRUE, FALSE);

@@ -431,8 +431,14 @@ static int pc_save_write_gci_to(const char* gci_path, const char* tmp_path) {
         return FALSE;
     }
 
-    fflush(fp);
-    fclose(fp);
+    /* Close even on a failed flush. Keep the existing town and backups intact. */
+    int flush_result = fflush(fp);
+    int close_result = fclose(fp);
+    if (flush_result != 0 || close_result != 0) {
+        remove(tmp_path);
+        free(file_data);
+        return FALSE;
+    }
     free(file_data);
 
     pc_save_rotate_backups(gci_path);
@@ -992,7 +998,11 @@ int mCD_CheckStation_bg(s32* chan) {
         } else {
             OSReport("[PC] CheckStation: could not read Card A save\n");
         }
+#ifdef TARGET_3DS
+        return mCD_TRANS_ERR_NO_TOWN_DATA;
+#else
         return mCD_TRANS_ERR_NONE;
+#endif
     }
 
     if (chan) *chan = mCD_SLOT_A;
@@ -1013,7 +1023,11 @@ int mCD_CheckStation_bg(s32* chan) {
         }
     }
 
+#ifdef TARGET_3DS
+    return mCD_TRANS_ERR_NO_TOWN_DATA;
+#else
     return mCD_TRANS_ERR_NONE;
+#endif
 }
 
 /* Persist current town and load the "other" town into l_keepSave.

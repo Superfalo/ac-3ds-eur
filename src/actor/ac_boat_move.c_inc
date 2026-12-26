@@ -291,7 +291,12 @@ static void aBT_ctrl_direction(BOAT_ACTOR* boat_actor) {
             boat_actor->point = point + 1;
         }
     } else {
+#ifdef TARGET_3DS
+        /* At the final waypoint deceleration may finish before crossing Z. */
+        if (dZ > 0.0f || (point == 0 && boat_actor->actor_class.speed == 0.0f)) {
+#else
         if (dZ > 0.0f) {
+#endif
             boat_actor->point = point - 1;
         }
     }
@@ -431,13 +436,18 @@ static void aBT_draw_up(BOAT_ACTOR* boat_actor, GAME_PLAY* play) {
     boat_actor->actor_class.world.angle.y = boat_actor->actor_class.shape_info.rotation.y;
     aBT_calc_wave_angl(boat_actor, boat_actor->actor_class.shape_info.rotation.y - anglY);
 
+#ifdef TARGET_3DS
+    const f32 dock_step = 0.125f;
+#else
+    const f32 dock_step = 0.05f;
+#endif
     /* Wait for proper X coordinate */
-    if (chase_f(&boat_actor->actor_class.world.position.x, last_chk_point->x, aBT_dt_step(0.05f)) == TRUE) {
+    if (chase_f(&boat_actor->actor_class.world.position.x, last_chk_point->x, aBT_dt_step(dock_step)) == TRUE) {
         drawn_up_point++;
     }
 
     /* Wait for proper Z coordinate */
-    if (chase_f(&boat_actor->actor_class.world.position.z, last_chk_point->z, aBT_dt_step(0.05f)) == TRUE) {
+    if (chase_f(&boat_actor->actor_class.world.position.z, last_chk_point->z, aBT_dt_step(dock_step)) == TRUE) {
         drawn_up_point++;
     }
 

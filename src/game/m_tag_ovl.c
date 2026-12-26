@@ -151,6 +151,19 @@ static mTG_tag_data_table_c mTG_table_data[] = {
     { 2, 4, mTG_gba_nw_col_pos, mTG_gba_nw_line_pos },                     /* mTG_TABLE_CARD_NW */
 };
 
+#ifdef TARGET_3DS
+static u8 str_omikuji[7] = "suerte ";
+static u8 str_happy_room[7] = "la AAD ";
+static u8 postoffice_str[15] = "Correos        ";
+static u8 mother_str[4] = "casa";
+static u8 str_otodokemono[12] = "Env\202o para  ";
+static u8 str_otegami[9] = "Carta a  ";
+static u8 str_title0[5] = "a\xD3   ";
+static u8 str_title1[5] = "de\xD3  ";
+static u8 str_title2[5] = ":    ";
+static u8 str_title3[5] = "para\xD3";
+static u8 str_title4[5] = "     ";
+#else
 static u8 str_omikuji[7] = "fortune";
 static u8 str_happy_room[7] = "the HRA";
 static u8 postoffice_str[15] = "the post office";
@@ -162,6 +175,7 @@ static u8 str_title1[5] = "from\xD3";
 static u8 str_title2[5] = "'s   ";
 static u8 str_title3[5] = "for\xD3 ";
 static u8 str_title4[5] = "the\xD3 ";
+#endif
 
 static void mTG_present_open_proc(Submenu*, mSM_MenuInfo_c*);
 static void mTG_nw_select_this_proc(Submenu*, mSM_MenuInfo_c*);
@@ -1885,7 +1899,11 @@ static void mTG_init_tag_data_item_win_sub_mail_item(Submenu* submenu, mTG_tag_c
         &mTG_init_tag_data_item_win_sub_mail_item_snowman,    &mTG_init_tag_data_item_win_sub_mail_item_angler,
         &mTG_init_tag_data_item_win_sub_mail_item_postoffice, &mTG_init_tag_data_item_win_sub_mail_item_sp_npc,
     };
+#ifdef TARGET_3DS
+    static u8 present_str[7] = "Regalo ";
+#else
     static u8 present_str[7] = "Present";
+#endif
 
     f32 scale = 0.875f;
     int win_type = mTG_WIN_TYPE_ITEM;

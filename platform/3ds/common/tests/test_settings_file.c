@@ -46,15 +46,15 @@ static void test_defaults(void)
 {
     Settings s = settings_defaults();
     for (int id = 0; id < SETTING_COUNT; id++) {
-        CHECK(settings_get(s, (SettingId)id) == (id == SETTING_CONTINUOUS_CAMERA));
+        CHECK(settings_get(s, (SettingId)id) == (id == SETTING_PICTURE_SHAPE));
     }
-    CHECK(settings_value(s, SETTING_PICTURE_SHAPE) == PICTURE_WIDE);
+    CHECK(settings_value(s, SETTING_PICTURE_SHAPE) == PICTURE_4_3);
     CHECK(!settings_get(settings_parse(s, "skip_resetti = on\n"), SETTING_SHARP_TEXTURES));
-    CHECK(settings_get(settings_parse(s, "skip_resetti = on\n"), SETTING_CONTINUOUS_CAMERA));
+    CHECK(settings_get(settings_parse(s, "continuous_camera = on\n"), SETTING_CONTINUOUS_CAMERA));
     CHECK(!settings_get(settings_parse(s, "continuous_camera = off\n"), SETTING_CONTINUOUS_CAMERA));
     char text[SETTINGS_TEXT_MAX];
     settings_format(s, text, sizeof(text));
-    CHECK(strstr(text, "continuous_camera = on\n") != NULL);
+    CHECK(strstr(text, "continuous_camera = off\n") != NULL);
 }
 
 static void test_parse_can_turn_settings_off(void)
@@ -79,7 +79,7 @@ static void test_parse_ignores_comments_unknown_keys_and_bad_values(void)
                                       "\n");
     CHECK(settings_get(s, SETTING_FAST_FLUSH));
     CHECK(!settings_get(s, SETTING_SKIP_RESETTI));
-    CHECK(settings_value(s, SETTING_PICTURE_SHAPE) == PICTURE_WIDE);
+    CHECK(settings_value(s, SETTING_PICTURE_SHAPE) == PICTURE_4_3);
 }
 
 static void test_parse_survives_null_and_long_lines(void)
@@ -100,7 +100,7 @@ static void test_format_round_trips(void)
     size_t n = settings_format(s, text, sizeof(text));
     CHECK(n > 0 && n == strlen(text));
     CHECK(strstr(text, "skip_resetti = on\n") != NULL);
-    CHECK(strstr(text, "picture_shape = 4:3\n") != NULL);
+    CHECK(strstr(text, "picture_shape = stretch\n") != NULL);
     CHECK(strstr(text, "start_view") == NULL);
     CHECK(strstr(text, "fast_flush = off\n") != NULL);
     Settings back = settings_parse(settings_defaults(), text);
@@ -149,8 +149,8 @@ static void test_labels_values_and_when_they_apply(void)
     Settings s = settings_defaults();
     CHECK(strcmp(settings_value_text(s, SETTING_SKIP_RESETTI), "Off") == 0);
     CHECK(strcmp(settings_value_text(settings_toggle(s, SETTING_SKIP_RESETTI), SETTING_SKIP_RESETTI), "On") == 0);
-    CHECK(strcmp(settings_value_text(s, SETTING_PICTURE_SHAPE), "Wide") == 0);
-    CHECK(strcmp(settings_value_text(settings_toggle(s, SETTING_PICTURE_SHAPE), SETTING_PICTURE_SHAPE), "4:3") == 0);
+    CHECK(strcmp(settings_value_text(s, SETTING_PICTURE_SHAPE), "4:3") == 0);
+    CHECK(strcmp(settings_value_text(settings_toggle(s, SETTING_PICTURE_SHAPE), SETTING_PICTURE_SHAPE), "Stretch") == 0);
     for (int id = 0; id < SETTING_COUNT; id++) {
         CHECK(settings_note((SettingId)id)[0] != '\0');
     }
@@ -273,6 +273,7 @@ static void test_detailed_log_note_names_the_gpu_checks(void)
 static void test_picture_shape_has_three_choices(void)
 {
     Settings s = settings_defaults();
+    s = settings_set_value(s, SETTING_PICTURE_SHAPE, PICTURE_WIDE);
     CHECK(settings_choice_count(SETTING_PICTURE_SHAPE) == PICTURE_SHAPE_COUNT);
     CHECK(settings_value(s, SETTING_PICTURE_SHAPE) == PICTURE_WIDE);
     Settings t = settings_toggle(s, SETTING_PICTURE_SHAPE);

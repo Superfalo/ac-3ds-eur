@@ -32,9 +32,9 @@ typedef struct {
 static const SettingInfo k_settings[SETTING_COUNT] = {
     [SETTING_SKIP_RESETTI] = { "skip_resetti", "Skip Mr. Resetti", SWITCH, NOTE_TOWN_LOAD, SETTINGS_PAGE_GAME, 0 },
     [SETTING_PICTURE_SHAPE] = { "picture_shape", "Picture shape", { "Wide", "4:3", "Stretch" },
-                                "Wide sees more, Stretch fills, 4:3 has bars", SETTINGS_PAGE_GAME, PICTURE_WIDE },
+                                "Wide sees more, Stretch fills, 4:3 has bars", SETTINGS_PAGE_GAME, PICTURE_4_3 },
     [SETTING_CONTINUOUS_CAMERA] = { "continuous_camera", "Continuous camera", SWITCH,
-                                    "Off: it stops at an acre's edge, then slides", SETTINGS_PAGE_GAME, 1 },
+                                    "Off: it stops at an acre's edge, then slides", SETTINGS_PAGE_GAME, 0 },
     [SETTING_SHARP_TEXTURES] = { "sharp_textures", "Sharp textures", SWITCH, "Crisp, unsmoothed textures in 3D",
                                  SETTINGS_PAGE_GAME, 0 },
     [SETTING_FAST_TEXT] = { "fast_text", "Faster text", SWITCH, "Dialogue at the fast speed, as with B",

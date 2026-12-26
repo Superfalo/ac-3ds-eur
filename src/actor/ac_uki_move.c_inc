@@ -728,6 +728,10 @@ static void aUKI_bite(ACTOR* actorx, GAME* game) {
 
                     if (uki->status != aUKI_STATUS_VIB) {
                         aUKI_bite_vib_proc(actorx);
+#ifdef TARGET_3DS
+                        /* One splash on the transition, not on each frame. */
+                        sAdo_OngenTrgStart(NA_SE_10C, &actorx->world.position);
+#endif
                     }
 
                     uki->status = aUKI_STATUS_VIB;
